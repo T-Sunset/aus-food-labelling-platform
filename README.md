@@ -12,7 +12,19 @@ This is an active, pre-release engineering project. The browser application and 
 
 ## SCREENSHOTS
 
-**Not yet included.** The repository currently has no screenshots of the active application. The image assets under `archive/legacy-frontend/` belong to a retired prototype and are not representative of the current app.
+### Dashboard
+![Dashboard](docs/screenshots/Dashboard.png)
+### Ingredients
+![Ingredients](docs/screenshots/Ingredients.png)
+### Formulations
+![Formulations](docs/screenshots/Formulations.png)
+### Products
+![Products](docs/screenshots/Products.png)
+### Labels
+![Labels](docs/screenshots/Labels.png)
+![DisplayLabel](docs/screenshots/DisplayLabel.png)
+### Backup
+![Backup](docs/screenshots/Backup.png)
 
 ## KEY FEATURES
 
