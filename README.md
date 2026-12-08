@@ -1,197 +1,125 @@
 # Australian Food Labelling Platform
 
-A local-first, portfolio-stage web application for modelling Australian food
-ingredients, formulations and products, then preparing traceable labelling
-drafts for review.
+A local-first web application for modelling Australian food ingredients and formulations and preparing traceable label drafts for human review.
 
-> **Important:** This software assists with food-labelling preparation and
-> review. It does not certify compliance, provide legal advice, or replace a
-> qualified food-regulatory review. Exported PDFs are incomplete review copies,
-> not finished labels for use on food packaging.
+## OVERVIEW
 
-## Project overview
+Food-labelling work depends on connected information: ingredient composition, supplier data, recipe quantities, food state, allergens, nutrition and regulatory requirements. This project turns those facts into structured records, calculations and review outputs while making uncertainty and missing information visible.
 
-Food labels depend on more than text layout. Ingredient composition, supplier
-evidence, recipe quantities, food state, allergens, nutrition and regulatory
-rules all affect the information that may need to appear on pack. This project
-explores how those connected facts can be represented as structured data and
-turned into useful, explainable outputs without hiding uncertainty.
+The product is intended to guide Australian food businesses through a general food workflow, not just one product example. Its primary legal focus is Victoria within the Australia New Zealand Food Standards Code. It assists with labelling preparation and technical review; it does not provide legal advice or certify a product, rule result or label.
 
-The workflow is designed for general Australian food products, not a single
-product example:
+This is an active, pre-release engineering project. The browser application and many foundational workflows are implemented, but regulatory review, coverage and release gates remain open. See [PROJECT STATUS](#project-status) and the [implementation plan](docs/implementation-plan.md) for the latest recorded progress.
 
-```text
-Ingredient and supplier information
-                 ↓
-Nested formulations and recipe quantities
-                 ↓
-Product facts, preparation and nutrition
-                 ↓
-Versioned draft rules and explainable checks
-                 ↓
-Label preview, review copy and consultant report
-```
+## SCREENSHOTS
 
-The application currently runs in the browser and stores formulation data
-locally. Its purpose is to support local product development and technical
-review; it is not a public-release or regulatory-acceptance build.
+**Not yet included.** The repository currently has no screenshots of the active application. The image assets under `archive/legacy-frontend/` belong to a retired prototype and are not representative of the current app.
 
-## Current status
+## KEY FEATURES
 
-**Active work in progress — 26 November 2026.**
+Implemented workflows include:
 
-- The ingredient/formulation foundation, nutrition and product/label
-  workflows and usability streamlining are implemented; CRS1–CRS7 claims
-  groundwork, CRS8a/CRS9a no-added-sugar work, CRS8b/CRS9b gluten-free work,
-  CRS8c/CRS9c fibre work, CRS8d/CRS9d protein work and CRS10 planning are
-  complete. CRS11's end-to-end claims regression gate is also complete.
-  No-added-sugar, gluten-free and fibre guidance remain review-only; reviewer
-  gates—including a conflicting sugar transition-date interpretation—remain open.
-- A draft “Good source of protein” check derives saved nutrition but never
-  produces an official claim decision. Other wording, infant-food conditions
-  and evidence questions remain review-only.
-- Comparative and health claims remain review-only. CRS10 mapped their
-  primary-source dependencies and proposed conditional, separately sized
-  research and implementation turns; self-substantiation remains out of
-  scope.
-- The CRS11 engineering regression passed, but does not close reviewer,
-  regulatory-acceptance or public-release gates. See the
-  [CRS11 regression record](docs/crs11-claims-regression.md) for tested
-  scope and known blind spots.
-- The shipped regulatory rule data remains draft. Reviewer sign-off, golden
-  regulatory fixtures and other release gates remain open.
-- Current behavior is deliberately review-oriented where data, evidence,
-  source interpretation or approval is incomplete.
+- **Local workspaces** for ingredients, nested formulations, products and separate Label drafts.
+- **Ingredient and supplier information** for composition, nutrients, allergens, additives and supporting evidence.
+- **Recipe modelling** with ingredient quantities, nested formulations, explicit incomplete amounts and supported process/yield details.
+- **Traceable calculations** for mass, ingredient percentages, nutrient aggregation, energy and supported food-state paths.
+- **Product review** for draft ingredient declarations, allergen information, additive checks, prescribed-name candidates and selected nutrition and claim checks.
+- **Label drafting** with pack-copy fields, a configurable layout, live preview, review report and an explicitly incomplete PDF review copy.
+- **Claim review** with bounded phrase detection in supported label text, candidate resolution and review warnings. Selected wording is preserved; a text scan cannot establish that all claims have been found.
+- **Backup and restore** for local workspaces, including passphrase-encrypted exports.
+- **Offline and accessible workflows**, exercised by automated browser and accessibility checks.
 
-See the [implementation plan](docs/implementation-plan.md) for the current
-step, acceptance criteria, history and release gates. The
-[requirements baseline](docs/requirements.md) defines the product contract;
-[reviewer questions](docs/reviewer-questions.md) record matters that require
-food-regulatory input.
+These are software capabilities, not a statement that all food types or regulatory requirements are covered. Many regulatory results remain draft, provisional or **REVIEW REQUIRED**.
 
-## What is implemented
+## ARCHITECTURE
 
-The current application includes:
-
-- **Local workspaces** for ingredients, nested formulations, products and
-  separate Label drafts.
-- **Structured ingredient and supplier data**, including nutrient,
-  allergen and additive evidence, with source and date fields where relevant.
-- **Recipe and process calculations**, including recursive formulation
-  expansion, mass handling, nutrient aggregation and traceable inputs.
-- **Product nutrition workflows** for supported as-sold and selected
-  food-state paths. Missing, stale, conflicting or unsupported data is
-  surfaced for review rather than silently treated as zero.
-- **Draft declarations and checks** for ingredients, allergens, additives,
-  product names and selected claim types. These remain subject to the
-  rule-specific limitations and reviewer gates described in the documentation.
-- **Local claim phrase detection and resolution.** The scanner recognises a
-  bounded set of phrases in supported text sources; it can miss claims and
-  does not inspect images, logos or external artwork. Decisions are
-  Label-specific and do not rewrite their original source text.
-- **Claim review and rendering.** Selected claim wording appears unchanged in
-  the live preview and incomplete PDF review copy, with review warnings.
-  Existing claim checks reuse saved Product and recipe nutrition where
-  supported; the first five checks and their NIP interactions remain
-  review-oriented. Confirmed "no added sugar" wording also receives a
-  review-only checklist, not an automated ingredient or compliance decision.
-- **Label preview and PDF/report export.** The PDF has explicit incomplete
-  review-copy safeguards. A consultant report carries explanations,
-  source/rule context and unresolved items.
-- **Backup and restore** for locally stored work.
-
-These are implemented software workflows, not a claim that every rule or
-product category is supported. Draft checks, demonstrations and illustrative
-fixtures must not be interpreted as legal clearance.
-
-## Engineering design
-
-The codebase is a pnpm workspace. The Vue application coordinates data entry,
-local persistence and output; reusable domain, calculation, rules and label
-packages keep important concerns separate.
+The repository is a pnpm monorepo. The Vue application provides the user workflow and coordinates browser-local persistence and output. Shared TypeScript packages separate domain records, storage, calculations, rule data and label generation.
 
 ```text
-apps/web
-  Vue user interface and workflow orchestration
-      │
-      ├── packages/domain   Shared domain types and reference-graph logic
-      ├── packages/storage  Local IndexedDB persistence and record validation
-      ├── packages/engine   Pure calculations and rule evaluation
-      ├── packages/rules    Versioned rule data and validation
-      └── packages/label    SVG layout and local PDF generation
+apps/web (Vue UI and workflow orchestration)
+    ├── packages/domain   Shared domain types and reference-graph logic
+    ├── packages/storage  Dexie / IndexedDB repositories and backup/restore
+    ├── packages/engine   Pure calculations and rule evaluation
+    ├── packages/rules    Versioned rule data, schemas and validation
+    └── packages/label    SVG layout and browser-side PDF generation
 ```
 
-Important boundaries and design choices:
+`packages/engine` is intentionally pure: it does not access the DOM, network or storage. Rule records carry source, version, effective-date, mapping-confidence and review metadata; evaluations return explanations and traces rather than hiding their inputs. Decimal arithmetic uses explicit helpers backed by Big.js.
 
-- `packages/engine` is pure: it does not access the DOM, network or storage.
-- Rule data is versioned and carries source, effective-date, mapping and
-  review metadata. Draft rule data is validated separately from evaluation.
-- Decimal calculations use explicit decimal helpers rather than relying on
-  binary floating-point for food quantities and nutrient arithmetic.
-- The application preserves the distinction between **unknown** and **zero**.
-  Missing, conflicting or unsupported inputs remain review-required; an
-  incomplete record is not evidence of absence.
-- Explanations and traces connect results to the inputs and rules used. A
-  threshold match alone does not establish that a claim or label is legally
-  acceptable.
-- Label drafts are distinct from shared Product data. Selected claim wording
-  is rendered for review without being rewritten or approved.
+There is **no server-side application or API** in the current product. The browser app and shared packages run locally; a future SaaS architecture is planned but has not been built.
 
-## Technology
+## ENVIRONMENT CONFIGURATION
 
-- **TypeScript**, **Vue 3**, **Vite** and **Tailwind CSS**
-- **pnpm workspaces** for the web app and shared packages
-- **Dexie / IndexedDB** for local browser persistence
-- **Big.js** for decimal arithmetic
-- **jsPDF** and **svg2pdf.js** for browser-side PDF output
-- **Vitest** and **fast-check** for unit/property tests
-- **Playwright** and axe checks for browser workflows and accessibility
-- **TypeScript project builds** and **ESLint** for static validation
+- Node.js **26.13.0** is pinned in `.nvmrc`.
+- pnpm **12.16.1** is pinned in the root `package.json` and used by the CI workflow.
+- **No `.env` file or application environment variables are currently required.** The app has no API endpoint, cloud account or backend credentials to configure.
+- Vite development and preview servers bind to `127.0.0.1:4173` and require that port to be available.
+- Ingredient, formulation and product records are stored in the browser profile's IndexedDB database.
 
-## Repository map
+## TECHNOLOGY STACK
 
-```text
-apps/
-  web/                 Vue application
-packages/
-  domain/              Shared types and domain primitives
-  engine/              Pure calculations and evaluation logic
-  label/               SVG layout and PDF output
-  rules/               Rule schemas, catalogs and draft rule data
-  storage/             Local record models and persistence
-docs/
-  adr/                 Architecture decision records
-  implementation-plan.md
-  requirements.md
-  reviewer-questions.md
-archive/
-  legacy-frontend/     Historical prototype; not the active application
-```
+### Frontend
 
-## Run locally
+- TypeScript, Vue 3, Vite and Tailwind CSS
+- Dexie over browser IndexedDB for local persistence
+- Big.js for decimal arithmetic
+- SVG-based label layout, jsPDF and svg2pdf.js for PDF output
+- pnpm workspaces for the application and shared packages
 
-### Prerequisites
+### Backend
 
-- Node.js **26.13.0**, as pinned in `.nvmrc`
-- Corepack and pnpm **12.16.1**, as pinned in the root `package.json`
+**Not implemented.** There is no backend service, API, authentication, account system or cloud database in the current application. The domain, storage, engine, rules and label packages are client-side workspace packages, not server services.
 
-From the repository root:
+## SECURITY DESIGN
+
+- **Local-first data handling:** formulation and supplier records stay in the user's browser profile. No cloud account is needed for current workflows.
+- **No telemetry or third-party scripts:** the product must not add analytics, telemetry or logging of formulation content. The Vite development and preview configurations set a self-only script Content Security Policy; an automated test checks that a third-party script is blocked.
+- **User-controlled backups:** backups can be encrypted in the browser with a passphrase or explicitly exported unencrypted. The passphrase is not stored or recoverable; protect it and the backup file as sensitive business data.
+- **Unknown data stays unknown:** missing or conflicting inputs are not treated as zero, absent or passing. Unsupported or uncertain checks are surfaced for review.
+- **Regulatory boundaries:** rules carry provenance and confidence. Draft mappings do not constitute reviewer approval, and results below the required mapping confidence are gated from deterministic failure unless reviewed.
+
+Browser-local storage is not a substitute for a durable backup and may be cleared or evicted by the browser. The current CSP configuration is for Vite development/preview; production hosting and its security configuration are **not implemented**.
+
+## DOMAIN MODEL
+
+- **Ingredient:** an atomic or compound ingredient, with optional supplier specification, composition, nutrient profile, allergen evidence and additive sources.
+- **Formulation:** a reusable recipe made from ingredient or formulation lines, with quantities and optional processing, yield or nutrition details. Nested references are checked for cycles.
+- **Product:** a food linked to a formulation, with product classification, pack, serving, preparation and food-state details used by supported checks.
+- **Label draft:** a Product-specific draft with its own pack copy, layout, additive wording and claims. It records a dependency signature so changes to saved inputs can be flagged.
+- **Rule and result:** versioned regulatory data plus an evaluation status, explanation, source and trace. Draft rule data and illustrative outcomes are not regulatory approval.
+- **Approved version and review decision:** the storage model supports immutable snapshots and review records. They do not imply that the current product has received external regulatory acceptance.
+
+## WORKFLOW
+
+The current app navigation follows this path:
+
+1. **Ingredients:** create ingredients and enter supported composition, nutrient, allergen and additive information.
+2. **Formulations:** build recipes from ingredients and nested formulations, then add quantities and relevant optional process details.
+3. **Products:** connect a formulation to a product and enter relevant identity, pack, directions and food-state facts; inspect supported checks and unresolved review items.
+4. **Labels:** create a Product-specific draft, edit pack copy and layout, review the live preview and report, and export an incomplete review-copy PDF.
+5. **Backup & restore:** export or restore the local workspace.
+
+Missing, conflicting, stale or unsupported inputs remain visible as review work. A completed draft-input checklist is not legal clearance. Label PDFs are review copies, not finished packaging artwork.
+
+## LOCAL DEVELOPMENT SETUP
+
+Install the pinned toolchain and dependencies from the repository root:
 
 ```sh
 corepack pnpm install
 corepack pnpm --filter @aus-food/web dev
 ```
 
-Open [http://127.0.0.1:4173](http://127.0.0.1:4173). The development server
-binds to localhost and requires the port to be available.
+Open [http://127.0.0.1:4173](http://127.0.0.1:4173). The app uses local browser storage; clearing browser site data or losing the browser profile can remove records, so keep a separate backup.
 
-The app's records are stored in the browser profile on this device. Use the
-workspace backup feature for important drafts; clearing browser site data or
-losing the profile can remove local records.
+## DEPLOYMENT PREPARATION
 
-## Development checks
+**Production deployment is not implemented.** The repository contains no production hosting configuration, backend deployment, authentication, billing, remote rule-release channel or cloud sync.
 
-Run commands from the repository root:
+The implementation plan places the SaaS foundation in a later phase. That proposed work includes authentication and entitlements, hosting, an offline-installable app, a remote rule-release channel, and a threat model. The intended boundary is that formulation data must not reach the server. These are future design items, not current capabilities or configured services. Deployment also depends on resolving the project's reviewer, legal, security, accessibility and release gates.
+
+## TESTING
+
+Run the checks from the repository root:
 
 ```sh
 corepack pnpm typecheck
@@ -202,65 +130,49 @@ corepack pnpm validate:rules
 corepack pnpm build
 ```
 
-`validate:rules` checks the draft rules and their source references; it does
-not approve them. The full test suite is useful before changing shared data
-models, calculations or output behavior. For a focused change, run the
-relevant test files first and then the broader checks as appropriate.
+The GitHub Actions workflow runs type-checking, lint, unit tests, browser/accessibility tests, rule-data validation and a workspace build on pushes and pull requests.
 
-## Privacy and data handling
+### Frontend
 
-The current application is local-first: ingredient, formulation and product
-records are stored in browser IndexedDB. No cloud account is required for the
-local workflow. Do not add analytics, telemetry, third-party scripts or
-logging that exposes formulation content. Review the [privacy and security
-requirements](docs/requirements.md) and repository [working
-agreements](AGENTS.md) before changing data flows.
+- Vitest unit and property-based tests cover application workflows and shared-package behavior.
+- Playwright exercises browser journeys, including local persistence, labels, backup/restore and offline behavior.
+- Automated accessibility checks and keyboard/narrow-screen scenarios cover selected workflows.
 
-Backups are important because browser-local storage is not a substitute for a
-separate durable copy. Keep backup files private: they may contain commercially
-sensitive recipes and supplier information.
+### Backend
 
-## Limitations and regulatory boundary
+**Not applicable: no backend is implemented.** There are no API or server integration tests. Unit tests for the client-side engine, rule, domain, storage and label packages run through the workspace test suite.
 
-- Rule coverage is incomplete and the current rule release is draft.
-- Reviewer sign-off and reviewer-verified golden fixtures are outstanding.
-- Automated checks only apply to supported inputs and contexts; a
-  `REVIEW REQUIRED` result is intentional when the evidence or mapping is not
-  sufficient.
-- Claim phrase detection is bounded. A scan with no matches does **not** mean
-  there are no claims, and artwork or other marketing material is outside the
-  current scan.
-- Label layout and PDF output support review workflows. They do not prove
-  physical print legibility, all mandatory content or legal compliance.
-- No first release is assumed to cover every food type or every requirement.
+## PROJECT STATUS
 
-The application must never be described as certifying a product or label.
-Users remain responsible for their product and final label and should obtain
-qualified advice where needed.
+**Status snapshot:** the implementation plan records progress through **26 November 2026**. It is the basis for this summary; the older status line in `AGENTS.md` still says I6 is in progress and has not been reconciled with the later tracker.
 
-## Roadmap
+**Completed engineering work:**
 
-The approved CRS1-CRS11 claims engineering sequence is complete. No
-comparative or pre-approved health-claim implementation is approved by that
-completion; those future turns remain conditional on reviewer and product
-scope gates. Reviewer acceptance, release-readiness, regulatory coverage
-and product-quality gates remain open. For future sequencing and exact exit
-criteria, the [implementation plan](docs/implementation-plan.md) is the
-source of truth.
+- The general ingredient and formulation track **I1-I9** is recorded complete.
+- The nutrition, food-state and product/label track **N1-N14 and N12a-N12c** is recorded complete.
+- The workflow-clarity and label-content tracks **UXR16-UXR23 and UXS1-UXS13** are recorded complete.
+- The claims engineering sequence **CRS1-CRS11** is recorded complete. Its 26 November regression passed 667 unit tests, 80 browser tests, type-checking, lint, draft-rule validation and the workspace build.
 
-## Contributing and project decisions
+**Still open or not released:**
 
-This is an evolving portfolio project. Before making a change:
+- Reviewer-verified golden fixtures, NIP display policy and physical print-scale acceptance remain open. Phase 1's engineering baseline is not the same as reviewer acceptance or full phase completion.
+- Additive and prescribed-name engineering groundwork is present, but deterministic release remains gated on reviewer verification and applicable fixtures.
+- Claim checks remain draft/review-oriented; comparative and health claims are review-only. Claims regression completion does not mean public-release readiness.
+- SaaS, deployment, account services, cloud sync and later growth work have not started.
+- The project is **not a public-release or regulatory-acceptance build**. No percentage-complete estimate is claimed.
 
-1. Read [AGENTS.md](AGENTS.md), the [requirements](docs/requirements.md) and
-   the current [implementation plan](docs/implementation-plan.md).
-2. Check relevant [architecture decision records](docs/adr/) and
-   [reviewer questions](docs/reviewer-questions.md).
-3. Keep changes bounded, add focused tests, preserve existing behavior and
-   avoid implying regulatory approval.
-4. For regulatory behavior, use current authoritative sources and retain
-   provenance, effective dates and unresolved questions. Do not invent
-   thresholds or treat missing data as absence.
+See the [implementation plan](docs/implementation-plan.md), [requirements](docs/requirements.md) and [reviewer questions](docs/reviewer-questions.md) for detailed progress, acceptance criteria and outstanding gates.
 
-No `LICENSE` file is currently included. Do not assume that this repository
-grants permission to reuse its code, documentation or data.
+## KNOWN LIMITATIONS & FUTURE IMPROVEMENTS
+
+- Regulatory rule data and coverage are incomplete and remain draft; a rule-data validation pass is not legal review or approval.
+- Missing composition or evidence cannot establish absence. Unsupported, ambiguous or incomplete cases remain review-required rather than being silently passed.
+- Claim phrase detection covers a bounded set of supported text inputs. It does not inspect images, logos or external artwork, and a scan with no matches does not prove that no claims are present.
+- Nutrition calculations and panel presentation do not cover every food state, exemption, rule interaction or display policy. NIP display and print-scale acceptance still have open reviewer gates.
+- Label preview and PDF output support review, not production printing. They do not prove physical legibility, complete mandatory content or legal compliance.
+- Browser storage is device/profile-local and can be lost. Backups must be managed by the user; encrypted backup passphrases cannot be recovered.
+- Future work includes reviewer sign-off and regulatory fixtures, deliberate expansion of supported rule coverage, further claim research and implementation behind review gates, production deployment preparation, and later SaaS or sync capabilities as approved.
+
+## LICENSE
+
+**No `LICENSE` file is currently included.** The repository does not declare a reuse license; do not assume that its code, documentation or data may be reused.
