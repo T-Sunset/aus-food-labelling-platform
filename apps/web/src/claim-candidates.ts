@@ -32,13 +32,20 @@ export function candidateSuggestion(text: string): Pick<ClaimCandidate, 'suggest
     'low sodium': 'claim.low-sodium',
     'good source of fibre': 'claim.good-source-dietary-fibre',
     'good source of fiber': 'claim.good-source-dietary-fibre',
-    'source of fibre': 'claim.good-source-dietary-fibre',
-    'source of fiber': 'claim.good-source-dietary-fibre',
+    'good source of protein': 'claim.good-source-protein',
   };
   if (ruleByPhrase[normalized]) {
     return { suggestedClassification: 'nutrition_content', suggestedClaimRuleId: ruleByPhrase[normalized] };
   }
-  if (normalized.startsWith('reduced ')) return { suggestedClassification: 'comparative' };
+  if (normalized.startsWith('reduced ') || normalized.startsWith('increased ')) {
+    return { suggestedClassification: 'comparative' };
+  }
+  if ([
+    'low protein', 'high protein', 'source of protein', 'excellent source of protein',
+    'source of fibre', 'source of fiber',
+  ].includes(normalized)) {
+    return { suggestedClassification: 'nutrition_content' };
+  }
   if (normalized.startsWith('supports ')) return { suggestedClassification: 'health' };
   if (normalized === 'all natural') return { suggestedClassification: 'not_code_regulated' };
   return normalized.includes('free') || normalized.startsWith('no added ')
@@ -46,7 +53,7 @@ export function candidateSuggestion(text: string): Pick<ClaimCandidate, 'suggest
     : {};
 }
 
-const possibleClaimPattern = /(^|[^\p{L}\p{N}_])((?:low|reduced|high)[\s-]+(?:sugars?|fat|energy|sodium)|no[\s-]+added[\s-]+sugars?|(?:sugars?|gluten)[\s-]+free|free[\s-]+from[\s-]+gluten|(?:good[\s-]+)?source[\s-]+of[\s-]+(?:dietary[\s-]+)?(?:fibre|fiber|protein)|supports[\s-]+heart[\s-]+health|all[\s-]+natural)(?=$|[^\p{L}\p{N}_])/giu;
+const possibleClaimPattern = /(^|[^\p{L}\p{N}_])((?:low|reduced|high)[\s-]+(?:sugars?|fat|energy|sodium)|(?:low|reduced|high|increased)[\s-]+protein|excellent[\s-]+source[\s-]+of[\s-]+protein|no[\s-]+added[\s-]+sugars?|(?:sugars?|gluten)[\s-]+free|free[\s-]+from[\s-]+gluten|(?:good[\s-]+)?source[\s-]+of[\s-]+(?:dietary[\s-]+)?(?:fibre|fiber|protein)|supports[\s-]+heart[\s-]+health|all[\s-]+natural)(?=$|[^\p{L}\p{N}_])/giu;
 
 const packFields: readonly {
   readonly key: Exclude<keyof LabelPackCopyForm, 'precautionaryAllergenBasis'>;

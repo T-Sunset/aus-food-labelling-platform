@@ -64,3 +64,59 @@ shows the existing draft results, source details, limitations and opt-in
 illustrative preview; unresolved findings link to that review. The
 provisional caffeine check has a concise notice with expandable details.
 Separate review reports and per-Label additive wording remain available.
+
+## 2026-11-25 CRS9a implementation
+
+Until the no-added-sugar evidence and transition gates are resolved, confirmed
+nutrition-content claims consisting of "no added sugar" or "no added sugars"
+(case, whitespace and hyphen variations) receive a review-only checklist.
+The Label and report reuse saved sugars nutrition and the claim-related NIP
+review without asking for the same nutrient again. The checklist does not
+assess ingredient identity, nested composition, processing, applicability,
+wording equivalence or transition dates. Other wording is not mapped to this
+checklist; selecting a different rule does not silently change it. This adds
+no approved rule, pass/fail outcome or saved-data field.
+
+## 2026-11-25 CRS9b implementation
+
+Confirmed nutrition-content claims with the exact "gluten free" or "free
+from gluten" wording (case, whitespace and hyphen variations), and no
+selected rule, receive a review-only checklist. It reuses relevant saved
+allergen-declaration assessments and their recipe paths as review leads,
+including relevant conflicting records. These assessments do not establish
+finished-food gluten status, complete composition, cross-contact, or the
+presence or absence of oats or malted cereals. The checklist does not
+evaluate testing, applicability, food form, NIP requirements or wording
+equivalence. No additional entry question, saved-data field, approved rule
+or pass/fail result is introduced. Other wording and selected rules retain
+their existing routing.
+
+## 2026-11-26 CRS9c implementation
+
+The existing exact Good source of dietary fibre draft check remains
+unapproved and produces REVIEW REQUIRED officially. Its saved per-serving
+calculation continues to cover only a current supported as-sold basis;
+missing, stale, conflicting and unsupported food-state data remain
+unavailable. The claim-related fibre row now reports available only when the
+current selected ingredient, finished-food or retention basis supplies a
+valid fibre value. This does not complete or approve the NIP pathway.
+Unreviewed "source of fibre" wording is not linked automatically. No new
+entry field, saved-data structure, rule activation or deterministic result
+was introduced.
+
+## 2026-11-26 CRS9d implementation
+
+Added a draft-only Good source of protein rule for the exact wording
+“Good source of protein,” using saved Product nutrition to derive the
+per-serving quantity. The comparison records the 5 g general condition and
+10 g descriptor threshold separately. Candidate detection links only that
+exact wording; other protein expressions remain unlinked or review-only.
+
+The official result remains REVIEW REQUIRED. A missing Product type or the
+Food for infants workflow adds a blocking review condition and withholds an
+illustrative threshold result. The application does not calculate the
+infant-specific 12% condition or the separate protein warning. A visible
+Protein row means source data is available for review; it does not resolve
+NIP format or completeness. Evidence adequacy, wording, serving basis and
+infant-condition interpretation remain open. No rule was activated and no
+legal acceptance is implied.

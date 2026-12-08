@@ -273,9 +273,9 @@ compliance.
   - Answer: (pending)
 - **R5-02 - Wording equivalence.** How should the app treat claim wording that is not an exact permitted descriptor?
   - Answer: (pending)
-- **R5-03 - Added-sugar transition.** How should claims be handled across the P1063 transition dates the draft lists?
+- **R5-03 - Added-sugar transition (BLOCKING).** P1063 clause 4(4)(b) says the transition ends 48 months after P1062 commenced. P1062 clause 3 commenced on gazettal, 13 December 2023, which appears to produce a different end date from the 29 October 2028 transition end and 30 October 2030 post-transition end previously recorded in project documents. Which dates and endpoint interpretation should the product use? What product sale, packaging and label dates are needed to determine which Code version applies during the transition and post-transition stock period?
   - Answer: (pending)
-- **R5-04 - Health claims.** What evidence and review path is acceptable for general-level, high-level and self-substantiated claims, and for NPSC edge cases?
+- **R5-04 - Health claims.** Which exact pre-approved general-level or high-level Schedule 4 relationships, if any, should future work prioritize? What evidence and review path is acceptable for matching wording to a relationship, confirming the NPSC category and its input evidence, and assessing population statements, dietary context and accompanying label information? Which NPSC edge cases and exceptions must remain review-only? Confirm self-substantiated claims remain out of scope unless separately approved, and identify the qualified scientific/regulatory review needed.
   - Answer: (pending)
 - **R5-05 - HSR eligibility and categories.** Who assigns the category, how should FVNL content be evidenced, and does displaying an HSR alongside claims raise Standard 1.2.7 issues (INT-005)?
   - Answer: (pending)
@@ -284,33 +284,39 @@ compliance.
 - **R5-08 - Non-Code claims.** Should "natural", "organic", "free from" and similar claims be review-only with Australian Consumer Law context?
   - Answer: (pending)
 
-### R5 claims (C1 additions, 2026-11-10)
+### R5 claims (C1 additions, 2026-11-10; CRS8a-CRS8d and CRS10 updates, 2026-11-26)
 
 Added from the Phase 3 Turn C1 research (see [section 23](./mvp-regulatory-research.md)). Judgement questions only; the Code text was read directly.
 
 - **R5-C1-01 - First claim priorities and wording.** Which of the proposed low-energy, low-fat, low-sugars, low-sodium and good-source-of-fibre claims should be first, and which exact wordings should be approved?
   - Answer: (pending)
-- **R5-C1-02 - Infant protein claims.** Does Standard 2.9.2-8(2) apply to all proposed protein-source wording, including "good source"? What evidence and energy basis should be required for the 12% condition?
+- **R5-C1-02 - Infant protein claims.** Does Standard 2.9.2-8(2) apply to all proposed protein-source wording, including the Schedule 4 "Good Source" descriptor? What same-food-state calculation should interpret the 12% condition using Schedule 11's 17 kJ/g protein factor, and what evidence, lot-variation and tolerance policy should support the protein and total-energy values?
   - Answer: (pending)
-- **R5-C1-03 - Fibre serving basis.** What evidence and preparation or reconstitution basis are acceptable for a dietary-fibre per-serving claim on infant foods and formulated caffeinated beverages?
+- **R5-C1-03 - Fibre serving basis.** What evidence is sufficient to support a normal serving and the applicable claim state for dietary-fibre claims, including on food for infants and formulated caffeinated beverages? How should the app handle conflicting preparation, reconstitution, draining or mass/volume evidence?
   - Answer: (pending)
-- **R5-C1-04 - Comparative references.** What reference-food identity, evidence and display of the absolute difference are acceptable for future reduced or increased claims?
+- **R5-C1-04 - Comparative references.** What evidence establishes reference-food identity and suitability (including same-type or dietary-substitute cases), and what comparison basis, units, precision and label placement are acceptable for the required absolute difference in future reduced or increased claims?
   - Answer: (pending)
-- **R5-C1-05 - No-added claims.** What supplier and formulation evidence should be required before considering "no added" sugars or sodium?
+- **R5-C1-05 - No-added claim composition evidence.** What supplier and formulation evidence is sufficient for no-added claims, including complete recursive composition of compound ingredients? When must an incomplete supplier specification remain REVIEW REQUIRED rather than be treated as evidence that no listed substance was added?
   - Answer: (pending)
 - **R5-C1-06 - Caffeinated-beverage label interaction.** How should reviewers confirm that claim-related NIP information and the separate Standard 2.6.4 caffeine and listed-substance declarations and advisories are presented together correctly?
   - Answer: (pending)
-- **R5-C1-07 - Wording and synonyms.** Which exact user-facing wordings may the app connect to each of the five S4-3 descriptors? Should unmatched synonyms remain review-only rather than being mapped automatically?
+- **R5-C1-07 - Wording and synonyms.** Which exact user-facing wordings may the app connect to S4-3 descriptors, including "No added", "Unsweetened", gluten "Free", fibre "Good source", and protein "Source"/"Good Source"? How should other expressions such as "source of fibre", "High protein" or "Excellent source" be assessed without assuming equivalence or inventing thresholds? Should unmatched synonyms remain review-only, and how should the separate "Unsweetened" conditions be communicated?
   - Answer: (pending)
-- **R5-C1-08 - Food form and state.** How should borderline or semi-solid foods be classified, and what evidence is sufficient to select as sold, prepared, reconstituted or drained as the claim basis?
+- **R5-C1-08 - Food form and state.** How should borderline or semi-solid foods be classified, and what evidence is sufficient to select as sold, prepared, reconstituted or drained as the claim basis? Where relevant to the no-added-sugar juice exception, what evidence is sufficient to confirm a prescribed-beverage category?
   - Answer: (pending)
-- **R5-C1-09 - Claim-triggered NIP rows.** Confirm the required nutrient rows and presentation for each first-set claim, including dietary fibre for fibre and sugars claims, potassium for sodium claims, and applicable exemptions or prepared/drained/combined-food formats.
+- **R5-C1-09 - Claim-triggered NIP rows.** Confirm the product-specific presentation for first-set claims, including dietary fibre, potassium and applicable prepared/drained/combined-food formats. For fibre claims, review implementation of the infant-food S12-6 format and 2.9.2-11 exceptions, and small-package information. For gluten claims, how do the general claimed-nutrient provisions apply, and how should the specific prescribed-beverage gluten-free exclusion interact with other independent NIP triggers?
   - Answer: (pending)
 - **R5-C1-10 - Conditional form statements.** When a claim is based on a non-as-sold form, what exact statement should the product display and how should it interact with the NIP?
   - Answer: (pending)
 - **R5-C1-11 - High-alcohol restrictions.** Confirm the product facts and wording controls needed for claims on food above 1.15% alcohol, including the non-beverage limitation for salt/sodium.
   - Answer: (pending)
 - **R5-C1-12 - Evidence and transitions.** Confirm the evidence, analytical/tolerance policy, rounding basis and any claim-specific transitional arrangements required before a deterministic result may be enabled.
+  - Answer: (pending)
+- **R5-C1-13 - No-added-sugar process evidence.** What production records or other evidence are sufficient to assess carbohydrate hydrolysis and the 1.5% exception? How should the software handle processing aids or ingredients omitted from an ingredient declaration when their status as an "added ingredient" for this claim is uncertain?
+  - Answer: (pending)
+- **R5-C1-14 - Gluten evidence and testing.** What finished-food analytical methods, detection evidence and sampling are appropriate for supporting the Free condition? What supplier and recursively nested composition evidence is sufficient to assess oats, malted gluten-containing cereals and gluten, and how should missing or conflicting evidence be handled?
+  - Answer: (pending)
+- **R5-C1-15 - Gluten cross-contact and declarations.** What cross-contact evidence and controls are sufficient for reviewing a gluten-free claim? How should precautionary statements and conflicts with independently assessed mandatory allergen declarations be handled without treating a blank statement or declaration exemption as proof of absence?
   - Answer: (pending)
 
 ## R6 - Before beta

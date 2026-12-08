@@ -281,7 +281,7 @@ export interface PrescribedNameCandidateCatalog {
   readonly reviewNotes: readonly string[];
 }
 
-export type ClaimNutrientId = 'energy' | 'fat' | 'sugars' | 'sodium' | 'dietaryFibre';
+export type ClaimNutrientId = 'energy' | 'fat' | 'sugars' | 'sodium' | 'dietaryFibre' | 'protein';
 
 export interface ClaimQuantity {
   readonly value: string;
@@ -490,6 +490,7 @@ const CLAIM_NUTRIENT_UNITS: Readonly<Record<string, string>> = {
   sugars: 'g',
   sodium: 'mg',
   dietaryFibre: 'g',
+  protein: 'g',
 };
 
 function validateClaimRuleCatalog(

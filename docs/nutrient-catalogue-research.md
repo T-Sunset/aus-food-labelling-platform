@@ -181,12 +181,15 @@ automatic label rows:
 The definition of sugars in 1.2.8-4 in the checked compilation excludes
 D-allulose. Its amendment history identifies separate variations:
 F2024L01376 replaced the definition, and F2024L01377 added the D-allulose
-exclusion. The application table describes a P1063 transition for specified
-variations in F2024L01376 from 29 October 2024 to 29 October 2028 and a
-post-transition stock period to 30 October 2030, subject to conditions. Do
-not assume that this establishes the transition treatment of the separate
-D-allulose variation. The applicable definition and both instruments'
-transition effects must be checked before calculating or labelling.
+exclusion. The previously recorded P1063 transition summary gives
+29 October 2024 to 29 October 2028 and a post-transition stock period to
+30 October 2030, subject to conditions. A CRS8a primary-source re-check found
+that P1063 clause 4(4)(b) instead defines the transition end as 48 months
+after P1062 commenced, which appears inconsistent with those dates. Do not
+treat either end-date interpretation as settled; see the [CRS8a research
+record](./mvp-regulatory-research.md#crs8a-primary-source-re-check-2026-11-25)
+and blocking reviewer question R5-03. Do not assume that this establishes the
+transition treatment of the separate D-allulose variation.
 
 For **food for infants**, Standard 2.9.2-11 removes specified general
 requirements, including the saturated-fat row and certain claim-triggered

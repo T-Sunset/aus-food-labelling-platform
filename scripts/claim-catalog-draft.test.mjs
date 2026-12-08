@@ -33,7 +33,7 @@ describe('shipped draft claim rule catalog (C4)', () => {
 
   it('excludes claim families that stay review-only', () => {
     const nutrients = new Set(catalog.rules.map((rule) => rule.nutrient));
-    expect([...nutrients].sort()).toEqual(['dietaryFibre', 'energy', 'fat', 'sodium', 'sugars']);
+    expect([...nutrients].sort()).toEqual(['dietaryFibre', 'energy', 'fat', 'protein', 'sodium', 'sugars']);
     for (const rule of catalog.rules) {
       expect(rule.mandatoryStatements).toEqual([]);
       expect(rule.notYetVerified.length).toBeGreaterThan(0);

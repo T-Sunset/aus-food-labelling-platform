@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { FormulationRecord, IngredientRecord, ProductRecord } from '@aus-food/storage';
-import { findClaimCandidates } from './claim-candidates';
+import { candidateSuggestion, findClaimCandidates } from './claim-candidates';
 import { makeLabelDraft } from './label-draft';
 import { labelPackCopyForm } from './label-settings';
 
@@ -126,6 +126,24 @@ describe('local possible claim detection', () => {
     expect(resolved.find(({ location }) => location === 'Product name')?.suggestedClaimRuleId).toBe('claim.low-sugars');
     expect(resolved.find(({ location }) => location === 'Product name')?.suggestedClassification)
       .toBe('nutrition_content');
+  });
+
+  it('links only the verified Good source of protein wording and keeps other protein/fibre wording unlinked', () => {
+    expect(candidateSuggestion('Good source of protein')).toEqual({
+      suggestedClassification: 'nutrition_content',
+      suggestedClaimRuleId: 'claim.good-source-protein',
+    });
+    for (const wording of [
+      'source of protein',
+      'High protein',
+      'Excellent source of protein',
+      'Low protein',
+      'Increased protein',
+      'Source of fibre',
+    ]) {
+      expect(candidateSuggestion(wording).suggestedClaimRuleId).toBeUndefined();
+    }
+    expect(candidateSuggestion('Source of fibre').suggestedClassification).toBe('nutrition_content');
   });
 
   it('tracks nested declaration paths and selected additive wording without assuming it is rendered', () => {

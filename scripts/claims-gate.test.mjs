@@ -76,11 +76,14 @@ describe('Phase 3 gate: source and version checks', () => {
     }
   });
 
-  it('lists what is not yet verified for every rule and carries no mandatory statements or NIP rows', () => {
+  it('lists unresolved conditions and only records the protein NIP review dependency', () => {
     for (const rule of catalog.rules) {
       expect(rule.notYetVerified.length).toBeGreaterThan(0);
       expect(rule.mandatoryStatements).toEqual([]);
-      expect(rule.requiredNipRows).toEqual([]);
+      const expectedNipRows = rule.id === 'claim.good-source-protein'
+        ? ['Protein per serving and per unit quantity; applicable infant-food and small-package formats need review']
+        : [];
+      expect(rule.requiredNipRows).toEqual(expectedNipRows);
     }
   });
 });

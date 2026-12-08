@@ -54,7 +54,7 @@ export function makeConsultantNotes(
   output?: LabelOutputContext,
 ): readonly LabelConsultantSection[] {
   const report = buildAdditiveNameReport(product, formulations, ingredients, false, output?.additiveWording);
-  const claims = buildClaimChecks(product, false, output?.claims ?? [], draft.nutrition);
+  const claims = buildClaimChecks(product, false, output?.claims ?? [], draft.nutrition, draft);
   const caffeine = caffeineCheckForProduct(product, new Date().toISOString().slice(0, 10), formulations, ingredients);
   const additives: string[] = [];
   if (report.error) additives.push(`Could not assess additive and name information: ${report.error}`);

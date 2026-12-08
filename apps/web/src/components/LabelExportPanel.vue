@@ -432,7 +432,7 @@ const generatedLayout = computed<
   try {
     const draft = selectedDraft.value;
     if (!draft) return { error: 'The recipe needs attention before a draft can be previewed.' };
-    const claimPreview = buildClaimChecks(product, false, labelClaims.value, draft.nutrition)
+    const claimPreview = buildClaimChecks(product, false, labelClaims.value, draft.nutrition, draft)
       .map((check) => ({
         text: check.claim.text,
         reviewMessage: `${check.official.status.toUpperCase()}: ${check.official.explanation}`,
@@ -1447,6 +1447,7 @@ async function exportReport(): Promise<void> {
               :key="labelSession"
               :product="selectedProduct"
               :nutrition="selectedDraft.nutrition"
+              :allergen-draft="selectedDraft"
               :claims="labelClaims"
               @update:claims="labelClaims = $event"
               @review-product="selectedProduct && emit('reviewProduct', selectedProduct.id)"

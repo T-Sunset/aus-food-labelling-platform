@@ -350,6 +350,11 @@ export interface RestoreInspection {
 export interface WorkspaceUsageMarker {
   wasPreviouslyUsed(): boolean;
   markUsed(): void;
+  clear(): void;
+}
+
+export interface WorkspaceClearResult {
+  readonly usageMarkerCleared: boolean;
 }
 
 export interface StorageDurabilityStatus {
@@ -406,6 +411,7 @@ export interface LocalFoodStore {
   exportBackup(options: BackupExportOptions): Promise<string>;
   inspectBackup(backup: string, passphrase?: string): Promise<RestoreInspection>;
   restoreBackup(backup: string, options?: BackupImportOptions): Promise<RestoreInspection>;
+  clearWorkspace(): Promise<WorkspaceClearResult>;
   copyPreviousWorkspace(): Promise<WorkspaceRecordCounts>;
   requestDurableStorage(): Promise<StorageDurabilityStatus>;
   close(): void;
@@ -2028,6 +2034,7 @@ function defaultUsageMarker(): WorkspaceUsageMarker | undefined {
   return {
     wasPreviouslyUsed: () => localStorage.getItem(usageMarkerKey) === '1',
     markUsed: () => localStorage.setItem(usageMarkerKey, '1'),
+    clear: () => localStorage.removeItem(usageMarkerKey),
   };
 }
 
@@ -2153,6 +2160,38 @@ export async function openLocalFoodStore(options?: {
       exportBackup: (exportOptions) => exportWorkspaceBackup(database, exportOptions),
       inspectBackup: (backup, passphrase) => inspectWorkspaceBackup(database, backup, passphrase),
       restoreBackup: (backup, importOptions) => restoreWorkspaceBackup(database, backup, importOptions, markUsed),
+      clearWorkspace: async () => {
+        await database.transaction(
+          'rw',
+          [
+            database.ingredients,
+            database.formulations,
+            database.products,
+            database.labels,
+            database.approvedVersions,
+            database.reviewDecisions,
+            database.recoveryPoints,
+          ],
+          async () => {
+            await Promise.all([
+              database.ingredients.clear(),
+              database.formulations.clear(),
+              database.products.clear(),
+              database.labels.clear(),
+              database.approvedVersions.clear(),
+              database.reviewDecisions.clear(),
+              database.recoveryPoints.clear(),
+            ]);
+          },
+        );
+        if (usageMarker === undefined) return { usageMarkerCleared: true };
+        try {
+          usageMarker.clear();
+          return { usageMarkerCleared: true };
+        } catch {
+          return { usageMarkerCleared: false };
+        }
+      },
       requestDurableStorage: async () => {
         if (typeof navigator === 'undefined' || navigator.storage?.persist === undefined) {
           return { supported: false, granted: false };

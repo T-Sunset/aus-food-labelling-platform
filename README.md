@@ -1,241 +1,266 @@
 # Australian Food Labelling Platform
 
-A local-first web application in development to help Australian food businesses prepare label content from ingredient, formulation and product information. It assists label preparation; it does not certify legal compliance.
+A local-first, portfolio-stage web application for modelling Australian food
+ingredients, formulations and products, then preparing traceable labelling
+drafts for review.
 
-The project explores how complex, domain-specific regulatory requirements can be represented as software rules and used to generate consistent food-labelling information.
+> **Important:** This software assists with food-labelling preparation and
+> review. It does not certify compliance, provide legal advice, or replace a
+> qualified food-regulatory review. Exported PDFs are incomplete review copies,
+> not finished labels for use on food packaging.
 
-## Overview
+## Project overview
 
-Food labelling in Australia requires businesses to present information such as ingredients, allergens and nutritional information in specific formats.
+Food labels depend on more than text layout. Ingredient composition, supplier
+evidence, recipe quantities, food state, allergens, nutrition and regulatory
+rules all affect the information that may need to appear on pack. This project
+explores how those connected facts can be represented as structured data and
+turned into useful, explainable outputs without hiding uncertainty.
 
-For small food businesses, preparing this information manually can be time-consuming and error-prone.
+The workflow is designed for general Australian food products, not a single
+product example:
 
-The Australian Food Labelling Platform aims to provide a structured workflow for entering product and ingredient information and using that data to produce the information required for an Australian food label.
-
-The intended workflow guides a user from ingredients and formulations through product questions to pack copy and a label. The current app is a development baseline: label PDF export is blocked while required content is not fully assessed. See the [implementation plan](docs/implementation-plan.md) for the reset, proposed steps and current limitations.
-
-## Key Features
-
-### Product Management
-
-Products can be represented using structured information rather than treating a label as a collection of manually entered text fields.
-
-The system is designed around products being composed of individual ingredients, allowing information about those ingredients to contribute to the final label.
-
-### Ingredient Data
-
-Ingredients can contain nutritional and other relevant information that can be used when generating product information.
-
-This provides a foundation for calculating and formatting the nutritional information required for a finished label.
-
-### Nutrition Information
-
-The application is designed to generate a Nutrition Information Panel from structured product and ingredient data.
-
-This allows nutritional information to be calculated and presented consistently rather than manually formatting every label.
-
-### Ingredient & Allergen Information
-
-The platform is intended to support generation of:
-
-* Ingredient declarations
-* Allergen information
-* Nutritional information
-* Other required food-labelling information
-
-The long-term goal is to make these outputs derive from the underlying product data wherever possible.
-
-## Rules-Driven Architecture
-
-One of the primary goals of the project is to separate **product data** from **labelling rules**.
-
-Rather than hard-coding individual labels, the application is being designed around the concept of a rules engine capable of determining how information should be represented.
-
-For example:
-
-```text id="x0v0vw"
-Product
-   │
-   ├── Ingredients
-   │      │
-   │      ├── Nutritional information
-   │      ├── Allergen information
-   │      └── Ingredient declarations
-   │
-   └── Product properties
-            │
-            ▼
-      Labelling rules
-            │
-            ▼
-     Generated label
+```text
+Ingredient and supplier information
+                 ↓
+Nested formulations and recipe quantities
+                 ↓
+Product facts, preparation and nutrition
+                 ↓
+Versioned draft rules and explainable checks
+                 ↓
+Label preview, review copy and consultant report
 ```
 
-This approach provides a foundation for introducing additional rules without requiring the entire application to be rewritten.
+The application currently runs in the browser and stores formulation data
+locally. Its purpose is to support local product development and technical
+review; it is not a public-release or regulatory-acceptance build.
 
-## Australian Context
+## Current status
 
-The project is specifically focused on Australian food-labelling requirements rather than attempting to create a generic international labelling system.
+**Active work in progress — 26 November 2026.**
 
-The application is being designed around requirements including:
+- The ingredient/formulation foundation, nutrition and product/label
+  workflows and usability streamlining are implemented; CRS1–CRS7 claims
+  groundwork, CRS8a/CRS9a no-added-sugar work, CRS8b/CRS9b gluten-free work,
+  CRS8c/CRS9c fibre work, CRS8d/CRS9d protein work and CRS10 planning are
+  complete. CRS11's end-to-end claims regression gate is also complete.
+  No-added-sugar, gluten-free and fibre guidance remain review-only; reviewer
+  gates—including a conflicting sugar transition-date interpretation—remain open.
+- A draft “Good source of protein” check derives saved nutrition but never
+  produces an official claim decision. Other wording, infant-food conditions
+  and evidence questions remain review-only.
+- Comparative and health claims remain review-only. CRS10 mapped their
+  primary-source dependencies and proposed conditional, separately sized
+  research and implementation turns; self-substantiation remains out of
+  scope.
+- The CRS11 engineering regression passed, but does not close reviewer,
+  regulatory-acceptance or public-release gates. See the
+  [CRS11 regression record](docs/crs11-claims-regression.md) for tested
+  scope and known blind spots.
+- The shipped regulatory rule data remains draft. Reviewer sign-off, golden
+  regulatory fixtures and other release gates remain open.
+- Current behavior is deliberately review-oriented where data, evidence,
+  source interpretation or approval is incomplete.
 
-* Nutrition Information Panels
-* Ingredient declarations
-* Allergen declarations
-* Nutrient formatting
-* Food-labelling claims
-* Australian-specific labelling rules
+See the [implementation plan](docs/implementation-plan.md) for the current
+step, acceptance criteria, history and release gates. The
+[requirements baseline](docs/requirements.md) defines the product contract;
+[reviewer questions](docs/reviewer-questions.md) record matters that require
+food-regulatory input.
 
-Regulatory requirements are treated as domain rules that can be represented and applied by the application.
+## What is implemented
 
-> **Disclaimer:** This project is a software engineering project and should not be treated as legal or regulatory advice. Food businesses should verify generated labels against current Australian requirements and obtain appropriate professional advice where necessary.
+The current application includes:
 
-## Engineering Highlights
+- **Local workspaces** for ingredients, nested formulations, products and
+  separate Label drafts.
+- **Structured ingredient and supplier data**, including nutrient,
+  allergen and additive evidence, with source and date fields where relevant.
+- **Recipe and process calculations**, including recursive formulation
+  expansion, mass handling, nutrient aggregation and traceable inputs.
+- **Product nutrition workflows** for supported as-sold and selected
+  food-state paths. Missing, stale, conflicting or unsupported data is
+  surfaced for review rather than silently treated as zero.
+- **Draft declarations and checks** for ingredients, allergens, additives,
+  product names and selected claim types. These remain subject to the
+  rule-specific limitations and reviewer gates described in the documentation.
+- **Local claim phrase detection and resolution.** The scanner recognises a
+  bounded set of phrases in supported text sources; it can miss claims and
+  does not inspect images, logos or external artwork. Decisions are
+  Label-specific and do not rewrite their original source text.
+- **Claim review and rendering.** Selected claim wording appears unchanged in
+  the live preview and incomplete PDF review copy, with review warnings.
+  Existing claim checks reuse saved Product and recipe nutrition where
+  supported; the first five checks and their NIP interactions remain
+  review-oriented. Confirmed "no added sugar" wording also receives a
+  review-only checklist, not an automated ingredient or compliance decision.
+- **Label preview and PDF/report export.** The PDF has explicit incomplete
+  review-copy safeguards. A consultant report carries explanations,
+  source/rule context and unresolved items.
+- **Backup and restore** for locally stored work.
 
-### Domain Modelling
+These are implemented software workflows, not a claim that every rule or
+product category is supported. Draft checks, demonstrations and illustrative
+fixtures must not be interpreted as legal clearance.
 
-The application models products and ingredients as structured data rather than storing completed labels as static documents.
+## Engineering design
 
-This creates relationships between:
+The codebase is a pnpm workspace. The Vue application coordinates data entry,
+local persistence and output; reusable domain, calculation, rules and label
+packages keep important concerns separate.
 
-```text id="f8f0b0"
-Products
-   ↓
-Ingredients
-   ↓
-Nutritional Data
-   ↓
-Labelling Rules
-   ↓
-Generated Output
+```text
+apps/web
+  Vue user interface and workflow orchestration
+      │
+      ├── packages/domain   Shared domain types and reference-graph logic
+      ├── packages/storage  Local IndexedDB persistence and record validation
+      ├── packages/engine   Pure calculations and rule evaluation
+      ├── packages/rules    Versioned rule data and validation
+      └── packages/label    SVG layout and local PDF generation
 ```
 
-This approach allows changes to an ingredient or product to flow through to generated labelling information.
+Important boundaries and design choices:
 
-### Rules Engine
+- `packages/engine` is pure: it does not access the DOM, network or storage.
+- Rule data is versioned and carries source, effective-date, mapping and
+  review metadata. Draft rule data is validated separately from evaluation.
+- Decimal calculations use explicit decimal helpers rather than relying on
+  binary floating-point for food quantities and nutrient arithmetic.
+- The application preserves the distinction between **unknown** and **zero**.
+  Missing, conflicting or unsupported inputs remain review-required; an
+  incomplete record is not evidence of absence.
+- Explanations and traces connect results to the inputs and rules used. A
+  threshold match alone does not establish that a claim or label is legally
+  acceptable.
+- Label drafts are distinct from shared Product data. Selected claim wording
+  is rendered for review without being rewritten or approved.
 
-A major focus of the project is developing a reusable rules layer capable of representing Australian food-labelling requirements.
+## Technology
 
-The eventual goal is to allow rules to be evaluated independently of the user interface, making the system easier to test, maintain and extend.
+- **TypeScript**, **Vue 3**, **Vite** and **Tailwind CSS**
+- **pnpm workspaces** for the web app and shared packages
+- **Dexie / IndexedDB** for local browser persistence
+- **Big.js** for decimal arithmetic
+- **jsPDF** and **svg2pdf.js** for browser-side PDF output
+- **Vitest** and **fast-check** for unit/property tests
+- **Playwright** and axe checks for browser workflows and accessibility
+- **TypeScript project builds** and **ESLint** for static validation
 
-### Structured Nutritional Data
+## Repository map
 
-Nutritional information is represented as structured values rather than manually formatted text.
-
-This provides a foundation for performing calculations and applying the appropriate formatting when generating a Nutrition Information Panel.
-
-## Technology Stack
-
-* Vue 3
-* TypeScript
-* Vite and Tailwind CSS
-* Dexie and IndexedDB for local storage
-
-## Project Structure
-
-```text id="q17a0p"
-aus-food-labelling-platform/
-│
-├── apps/web/             guided local application
-├── packages/             domain, engine, rules, storage and label packages
-├── docs/                 requirements, plan, research and decisions
-└── archive/              legacy code
+```text
+apps/
+  web/                 Vue application
+packages/
+  domain/              Shared types and domain primitives
+  engine/              Pure calculations and evaluation logic
+  label/               SVG layout and PDF output
+  rules/               Rule schemas, catalogs and draft rule data
+  storage/             Local record models and persistence
+docs/
+  adr/                 Architecture decision records
+  implementation-plan.md
+  requirements.md
+  reviewer-questions.md
+archive/
+  legacy-frontend/     Historical prototype; not the active application
 ```
-
-The old `frontend/` prototype is not the current application. No cloud
-service is required for the local MVP.
 
 ## Run locally
 
-With the Node.js version in `.nvmrc` and Corepack available, from Windows
-Command Prompt:
+### Prerequisites
 
-```cmd
-cd /d "<path-to-repository>" && corepack pnpm install && corepack pnpm --filter @aus-food/web... run build && corepack pnpm --filter @aus-food/web dev
+- Node.js **26.13.0**, as pinned in `.nvmrc`
+- Corepack and pnpm **12.16.1**, as pinned in the root `package.json`
+
+From the repository root:
+
+```sh
+corepack pnpm install
+corepack pnpm --filter @aus-food/web dev
 ```
 
-Open `http://127.0.0.1:4173` and stop the server with Ctrl+C. Ingredient and
-formulation data stay in the local browser profile; use the app's backup
-feature to retain a separate copy.
+Open [http://127.0.0.1:4173](http://127.0.0.1:4173). The development server
+binds to localhost and requires the port to be available.
 
-## Project Status
+The app's records are stored in the browser profile on this device. Use the
+workspace backup feature for important drafts; clearing browser site data or
+losing the profile can remove local records.
 
-This project is an **active work in progress**.
+## Development checks
 
-The current implementation establishes the application's foundation and explores the modelling of food products, ingredients and nutritional information.
+Run commands from the repository root:
 
-The rules engine and broader labelling functionality are planned to be expanded substantially as the project develops.
-
-### Current Focus
-
-* Product and ingredient modelling
-* Nutritional data
-* Firebase/Firestore integration
-* Application structure
-* Initial labelling functionality
-
-### Planned Development
-
-* Comprehensive Australian labelling rules engine
-* Automated Nutrition Information Panel generation
-* Ingredient declaration generation
-* Allergen handling
-* Nutrient formatting rules
-* Rules for food-labelling claims
-* Improved label preview and generation
-* Automated testing of regulatory rules
-* Expanded product and ingredient data
-
-## Future Architecture
-
-A major future goal is to introduce a dedicated domain/rules layer separating the application's interface from the logic responsible for determining compliance and generating labels.
-
-The intended architecture is broadly:
-
-```text id="k3qz9m"
-             ┌─────────────────┐
-             │    Vue UI       │
-             └────────┬────────┘
-                      │
-                      ▼
-             ┌─────────────────┐
-             │ Application     │
-             │ Services        │
-             └────────┬────────┘
-                      │
-                      ▼
-             ┌─────────────────┐
-             │ Labelling Rules │
-             │ Engine          │
-             └────────┬────────┘
-                      │
-             ┌────────┴────────┐
-             ▼                 ▼
-       Product Data       Regulatory Rules
-             │                 │
-             └────────┬────────┘
-                      ▼
-             ┌─────────────────┐
-             │ Generated Label │
-             └─────────────────┘
+```sh
+corepack pnpm typecheck
+corepack pnpm lint
+corepack pnpm test
+corepack pnpm test:e2e
+corepack pnpm validate:rules
+corepack pnpm build
 ```
 
-This separation would allow the regulatory logic to be tested independently from the user interface.
+`validate:rules` checks the draft rules and their source references; it does
+not approve them. The full test suite is useful before changing shared data
+models, calculations or output behavior. For a focused change, run the
+relevant test files first and then the broader checks as appropriate.
 
-## Future Possibilities
+## Privacy and data handling
 
-The project has potential to develop beyond a simple label generator into a broader platform for small food businesses.
+The current application is local-first: ingredient, formulation and product
+records are stored in browser IndexedDB. No cloud account is required for the
+local workflow. Do not add analytics, telemetry, third-party scripts or
+logging that exposes formulation content. Review the [privacy and security
+requirements](docs/requirements.md) and repository [working
+agreements](AGENTS.md) before changing data flows.
 
-Potential future functionality includes:
+Backups are important because browser-local storage is not a substitute for a
+separate durable copy. Keep backup files private: they may contain commercially
+sensitive recipes and supplier information.
 
-* Automated compliance checks
-* Label templates
-* Product versioning
-* Exportable labels
-* Regulatory rule updates
+## Limitations and regulatory boundary
 
-## Project Context
+- Rule coverage is incomplete and the current rule release is draft.
+- Reviewer sign-off and reviewer-verified golden fixtures are outstanding.
+- Automated checks only apply to supported inputs and contexts; a
+  `REVIEW REQUIRED` result is intentional when the evidence or mapping is not
+  sufficient.
+- Claim phrase detection is bounded. A scan with no matches does **not** mean
+  there are no claims, and artwork or other marketing material is outside the
+  current scan.
+- Label layout and PDF output support review workflows. They do not prove
+  physical print legibility, all mandatory content or legal compliance.
+- No first release is assumed to cover every food type or every requirement.
 
-This project is being built to explore the intersection of software engineering and a highly domain-specific problem.
+The application must never be described as certifying a product or label.
+Users remain responsible for their product and final label and should obtain
+qualified advice where needed.
 
-Rather than building a more standard CRUD application, the goal here is to investigate how complex real-world rules and structured data can be represented in software and transformed into useful, consistent outputs for end users.
+## Roadmap
+
+The approved CRS1-CRS11 claims engineering sequence is complete. No
+comparative or pre-approved health-claim implementation is approved by that
+completion; those future turns remain conditional on reviewer and product
+scope gates. Reviewer acceptance, release-readiness, regulatory coverage
+and product-quality gates remain open. For future sequencing and exact exit
+criteria, the [implementation plan](docs/implementation-plan.md) is the
+source of truth.
+
+## Contributing and project decisions
+
+This is an evolving portfolio project. Before making a change:
+
+1. Read [AGENTS.md](AGENTS.md), the [requirements](docs/requirements.md) and
+   the current [implementation plan](docs/implementation-plan.md).
+2. Check relevant [architecture decision records](docs/adr/) and
+   [reviewer questions](docs/reviewer-questions.md).
+3. Keep changes bounded, add focused tests, preserve existing behavior and
+   avoid implying regulatory approval.
+4. For regulatory behavior, use current authoritative sources and retain
+   provenance, effective dates and unresolved questions. Do not invent
+   thresholds or treat missing data as absence.
+
+No `LICENSE` file is currently included. Do not assume that this repository
+grants permission to reuse its code, documentation or data.

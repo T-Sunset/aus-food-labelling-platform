@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 import AxeBuilder from '@axe-core/playwright';
-import { openFormulationSection, openIngredientSection, openLabelIssues, openLabelNutrition, openLabelPackInformation, openLabelTab, openTechnicalReview } from './helpers';
+import { openFormulationSection, openIngredientSection, openLabelIssues, openLabelNutrition, openLabelPackInformation, openLabelTab, openSavedLabel, openTechnicalReview } from './helpers';
 
 test('loads the illustrative workflow and exports a review report while offline', async ({ page }) => {
   await page.addInitScript(() => {
@@ -21,17 +21,21 @@ test('loads the illustrative workflow and exports a review report while offline'
   await expect(page.getByRole('status').filter({ hasText: 'Illustrative demo data loaded locally' }))
     .toBeVisible();
   await page.getByRole('button', { name: 'Labels', exact: true }).click();
+  await page.getByLabel('Product draft').selectOption({ label: 'Illustrative demo product' });
   await openLabelTab(page, 'Ingredients & allergens');
   await expect(page.getByLabel('Draft declaration')).toContainText('No allergen summary is available; missing evidence or conditions do not establish absence.');
   await openLabelPackInformation(page);
   await expect(page.getByRole('region', { name: 'Draft pack information' })).toContainText('Net contents: Not supplied');
   await expect(page.locator('html')).not.toHaveAttribute('data-test-preview-svg', /data-block-id="allergens"/);
   await page.getByRole('button', { name: 'Products', exact: true }).click();
-  await expect(page.getByRole('region', { name: 'Products', exact: true }).getByText('Illustrative demo product', { exact: true })).toBeVisible();
-  await page.getByText('Class and name screening · REVIEW REQUIRED').click();
+  const demoProductRecord = page.getByRole('region', { name: 'Products', exact: true })
+    .locator('.record-item')
+    .filter({ hasText: 'Illustrative demo product' });
+  await expect(demoProductRecord.getByText('Illustrative demo product', { exact: true })).toBeVisible();
+  await demoProductRecord.getByText('Class and name screening · REVIEW REQUIRED').click();
   await expect(page.getByText('Insufficient or conflicting evidence; review required').first())
     .toBeVisible();
-  await expect(page.getByText('No approved prescribed-name candidate rules; human review required'))
+  await expect(demoProductRecord.getByText('No approved prescribed-name candidate rules; human review required'))
     .toBeVisible();
 
   await page.getByRole('button', { name: 'Ingredients', exact: true }).click();
@@ -236,6 +240,78 @@ test('loads the illustrative workflow and exports a review report while offline'
   await expect(review.getByText('Confirm that the recipe and nutrients represent the food as sold (pack details)', { exact: true })).toBeVisible();
 });
 
+test('loads a functional fictional butter-cookie workflow and label', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Load illustrative demo data' }).click();
+  await expect(page.getByRole('status').filter({
+    hasText: 'invented ingredient, nutrient and allergen values',
+  })).toBeVisible();
+
+  await page.getByRole('button', { name: 'Ingredients', exact: true }).click();
+  for (const name of ['Wheat flour', 'Butter', 'Sugar']) {
+    await expect(page.getByText(name, { exact: true })).toBeVisible();
+  }
+  await page.getByRole('button', { name: 'Formulations', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Edit formulation Butter cookie recipe' })).toBeVisible();
+  await page.getByRole('button', { name: 'Products', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Edit product Illustrative butter cookies' })).toBeVisible();
+
+  await page.getByRole('button', { name: 'Labels', exact: true }).click();
+  await page.getByLabel('Product draft').selectOption({ label: 'Illustrative butter cookies' });
+  await openSavedLabel(page, 'Illustrative butter cookie pack');
+  await openLabelTab(page, 'Ingredients & allergens');
+  const declaration = page.getByLabel('Draft declaration');
+  await expect(declaration).toContainText('Wheat flour');
+  await expect(declaration).toContainText('Butter');
+  await expect(declaration).toContainText('Sugar');
+  await expect(declaration).toContainText('milk');
+  await expect(declaration).toContainText('wheat');
+  await expect(declaration).toContainText('Nutrition inputs and NPC rounding need consultant review');
+  await openLabelNutrition(page);
+  const nutrition = page.getByRole('table', { name: 'Draft nutrition information' });
+  const energyRow = nutrition.getByRole('row').filter({ hasText: 'Energy' });
+  await expect(energyRow).toContainText('kJ');
+  await expect(energyRow).not.toContainText('Not available');
+  await expect(page.getByRole('img', { name: 'Draft label layout for consultant review' })).toBeVisible();
+});
+
+test('confirms clearing the workspace and allows the demo to be loaded again', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Load illustrative demo data' }).click();
+  await expect(page.getByRole('status').filter({ hasText: 'Illustrative demo data loaded locally' }))
+    .toBeVisible();
+  await page.getByRole('button', { name: 'Backup & restore', exact: true }).click();
+
+  let cancelledConfirmation = '';
+  page.once('dialog', async (dialog) => {
+    cancelledConfirmation = dialog.message();
+    await dialog.dismiss();
+  });
+  await page.getByRole('button', { name: 'Clear current workspace' }).click();
+  expect(cancelledConfirmation).toContain('This cannot be undone.');
+  await page.getByRole('button', { name: 'Products', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Edit product Illustrative butter cookies' })).toBeVisible();
+  await page.getByRole('button', { name: 'Backup & restore', exact: true }).click();
+
+  let acceptedConfirmation = '';
+  page.once('dialog', async (dialog) => {
+    acceptedConfirmation = dialog.message();
+    await dialog.accept();
+  });
+  await page.getByRole('button', { name: 'Clear current workspace' }).click();
+  expect(acceptedConfirmation).toContain('recovery-point snapshots');
+  await expect(page.getByRole('status').filter({ hasText: 'Current workspace cleared' })).toBeVisible();
+
+  await page.getByRole('button', { name: 'Overview', exact: true }).click();
+  await expect(page.getByLabel('Workspace record counts')).toContainText('0');
+  await page.getByRole('button', { name: 'Load illustrative demo data' }).click();
+  await expect(page.getByRole('status').filter({ hasText: 'Illustrative demo data loaded locally' }))
+    .toBeVisible();
+  await page.getByRole('button', { name: 'Labels', exact: true }).click();
+  await page.getByLabel('Product draft').selectOption({ label: 'Illustrative butter cookies' });
+  await openSavedLabel(page, 'Illustrative butter cookie pack');
+});
+
 test('restores an encrypted demo backup into a clean browser profile', async ({ browser }) => {
   const sourceContext = await browser.newContext();
   const restoreContext = await browser.newContext();
@@ -264,7 +340,7 @@ test('restores an encrypted demo backup into a clean browser profile', async ({ 
       .getByLabel('Passphrase for encrypted backup or restore')
       .fill('demo backup passphrase');
     await restorePage.getByRole('button', { name: 'Inspect backup' }).click();
-    await expect(restorePage.getByText(/Backup counts: 2 ingredients, 1 formulations, 1 products/))
+    await expect(restorePage.getByText(/Backup counts: 5 ingredients, 2 formulations, 2 products, 1 label drafts/))
       .toBeVisible();
     restorePage.on('dialog', (dialog) => dialog.accept());
     await restorePage.getByRole('button', { name: 'Confirm restore to this device' }).click();

@@ -4,11 +4,31 @@ import { nutritionRecipeSignature } from '../src/product-form';
 
 const stamp = '2026-11-10T00:00:00.000Z';
 
-export async function seedClaimNutrition(): Promise<void> {
+export async function seedClaimNutrition(
+  withWheat = false,
+  withFibre = false,
+  proteinPer100g = '1',
+  builderProductType?: ProductRecord['builderProductType'],
+): Promise<void> {
   const draft = emptyIngredientDraft();
   Object.assign(draft, { name: 'Claim ingredient', kind: 'atomic', energyPer100g: '100' });
-  draft.nutrients = { protein: '1', fat: '2', saturatedFat: '0', carbohydrate: '5', sugars: '5', sodium: '120' };
-  const ingredient = buildIngredientRecord(draft, undefined, () => 'claim-ingredient', stamp);
+  if (withWheat) {
+    draft.knownAllergens = ['wheat'];
+    draft.allergensConfirmed = true;
+    draft.wheatGlutenStatus = 'present';
+  }
+  draft.nutrients = { protein: proteinPer100g, fat: '2', saturatedFat: '0', carbohydrate: '5', sugars: '5', sodium: '120' };
+  const builtIngredient = buildIngredientRecord(draft, undefined, () => 'claim-ingredient', stamp);
+  const ingredient: IngredientRecord = withFibre ? {
+    ...builtIngredient,
+    nutrientProfile: {
+      ...builtIngredient.nutrientProfile!,
+      values: {
+        ...builtIngredient.nutrientProfile!.values,
+        dietaryFibre: { value: '8', unit: 'g/100g', sourceId: 'fibre test', sourceDate: stamp.slice(0, 10), evidenceType: 'supplier' },
+      },
+    },
+  } : builtIngredient;
   const recipe: FormulationRecord = {
     id: 'claim-recipe', name: 'Claim recipe', recordType: 'formulation', tags: [], createdAt: stamp, updatedAt: stamp,
     lines: [{ id: 'claim-line', kind: 'ingredient', ingredientId: ingredient.id, quantity: { value: '100', unit: 'g' } }],
@@ -16,6 +36,7 @@ export async function seedClaimNutrition(): Promise<void> {
   const product: ProductRecord = {
     id: 'claim-product', name: 'Claim product', recordType: 'product', tags: [], createdAt: stamp, updatedAt: stamp,
     formulationId: recipe.id, foodState: 'asSold', consumerDirections: 'none',
+    ...(builderProductType === undefined ? {} : { builderProductType }),
     packDetails: { nutritionFoodForm: 'solid', nutritionRecipeSignature: nutritionRecipeSignature(recipe.id, [recipe], [ingredient]),
       servingSize: '50', servingUnit: 'g' },
     claimFacts: { foodForm: 'solid', formOfFoodConfirmed: true, servingConfirmed: true,

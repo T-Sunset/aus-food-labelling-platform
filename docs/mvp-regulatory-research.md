@@ -595,7 +595,7 @@ Research only; no rule data, code or activation. Checked 2026-11-10 against the 
 
 **Explicit Code text relevant to scope**
 
-- Standard 1.2.7-12 and Schedule 4 S4-3 require both the general conditions and the descriptor-specific conditions to be met. Standard 1.2.7-7 determines the food form (liquid or solid) to which a condition applies; it must not be inferred from a product name.
+- Standard 1.2.7-12 and Schedule 4 S4-3 require both the applicable general conditions and descriptor-specific conditions to be met. Standard 1.2.7-7 determines the applicable state of the food (as sold, prepared, reconstituted or drained), not its liquid/solid classification; neither should be inferred from a product name.
 - Standard 1.2.7-4 prohibits nutrition content and health claims about kava and infant formula products, and restricts claims on foods above 1.15% alcohol by volume with specified nutrition-content exceptions. It names infant formula products, not all foods for infants. A separate prohibition for cannabidiol in hemp foods is in Standard 1.4.4-7.
 - Standard 2.9.2-8(2): a claim that a food for infants is a source of protein must not be made unless at least 12% of the food's average energy content is derived from protein.
 - Standard 2.6.4-2 defines the food; 2.6.4-5 requires average quantities of caffeine and any listed substance per serving and per 100 mL, plus advisory statements, and says these may not be placed in the NIP. The checked text identified no separate prohibition on Standard 1.2.7 nutrition content claims. These declarations apply independently of any claim.
@@ -694,6 +694,482 @@ cover below/at/above boundaries, both forms, all supported food states,
 semi-solid uncertainty, missing or conflicting evidence, prohibited and
 high-alcohol contexts, required NIP rows and conditional form statements.
 
+### CRS8a primary-source re-check (2026-11-25): no-added-sugar claims
+
+This is bounded research for CRS8a, not rule approval, application behavior,
+or legal advice. Current primary Federal Register texts were checked on
+2026-11-25:
+
+| Source | Relevant text | Compilation / status |
+| --- | --- | --- |
+| [Schedule 4, F2015L00474](https://www.legislation.gov.au/F2015L00474/2026-04-30/2026-04-30/text/original/epub/OEBPS/document_1/document_1.html) | S4-2, table to S4-3, “Sugar or sugars”, “No added” and “Unsweetened” | F2026C00415, Compilation 7; effective 2026-04-30 |
+| [Standard 1.2.7, F2015L00394](https://www.legislation.gov.au/F2015L00394/2025-08-13/2025-08-13/text/original/epub/OEBPS/document_1/document_1.html) | 1.2.7-4 to -7 and -10 to -12 | F2025C00833, Compilation 8; effective 2025-08-13 |
+| [P1063 Variation, F2024L01376](https://www.legislation.gov.au/F2024L01376/asmade/2024-10-28/text/original/epub/OEBPS/document_1/document_1.html) | Clauses 3-4; Schedule item [6] | As made; gazettal and commencement 2024-10-29 |
+| [A1247 D-allulose Variation, F2024L01377](https://www.legislation.gov.au/F2024L01377/asmade/2024-10-28/text/original/epub/OEBPS/document_1/document_1.html) | Clause 3; Schedule items [3], [4], [7]-[8] | As made; commenced immediately after P1063 on 2024-10-29 |
+| [P1062 Variation, F2023L01624](https://www.legislation.gov.au/F2023L01624/asmade/2023-12-07/text/original/epub/OEBPS/document_1/document_1.html) | Clauses 3-4; Schedule item [1] | As made; gazettal and commencement 2023-12-13 |
+| [Standard 1.2.8, F2015L00395](https://www.legislation.gov.au/F2015L00395/2026-04-30/2026-04-30/text/original/epub/OEBPS/document_1/document_1.html) | 1.2.8-2 and -6 | F2026C00411, Compilation 6; effective 2026-04-30 |
+
+#### Verified Code conditions
+
+The Schedule 4 S4-3 descriptor is **“No added”** for the property “Sugar or
+sugars”. Conditions are cumulative:
+
+1. The food for sale is not itself an added sugar.
+2. The food for sale does not contain an added sugar as an added ingredient.
+3. Sugars do not exceed **10 g/100 g for solid food** or **7.5 g/100 mL for
+   liquid food**.
+4. Production has not increased the food's hexose monosaccharide and
+   disaccharide concentration through carbohydrate hydrolysis. This
+   condition does not apply when that concentration is **not greater than
+   1.5%**.
+
+For conditions 1-2, P1063's inserted list, as amended by A1247, defines an
+added sugar to include, from any source: hexose monosaccharides other than
+D-allulose and disaccharides; D-tagatose;
+starch hydrolysate; glucose syrup; maltodextrin and similar products;
+sugar-refinery products (including brown sugar, molasses, raw sugar, golden
+syrup and treacle); icing sugar; invert sugar; plant-derived sugar and sugar
+syrup; honey; malt; malt extracts; and concentrated or deionised fruit or
+vegetable juice, unless the food is a prescribed beverage. P1063 states that,
+for the added-ingredient condition, an ingredient includes an ingredient of
+a compound ingredient.
+
+Do not conflate the separate meanings of “sugars” and “added sugar”.
+Standard 1.2.8-4 defines “sugars” as monosaccharides other than D-allulose
+and disaccharides. The No added conditions have a separate added-sugar list;
+A1247 also expressly excludes D-allulose from its hexose-monosaccharide item.
+Apply both current texts rather than inferring either from a generic “sugar”
+ingredient field.
+
+“Unsweetened” is a separate descriptor, not a synonym that the software may
+automatically map to “No added”. It requires the no-added-sugar conditions
+plus the absence of listed intense sweeteners/polyols and absence, including
+inside compound ingredients, of the monosaccharides or disaccharides listed
+in Schedule 11 subsection S11-2(3).
+
+Standard 1.2.7 adds important scope and presentation conditions:
+
+- Under 1.2.7-4, nutrition content claims are prohibited for kava and infant
+  formula products. For food over 1.15% alcohol by volume, sugars claims are
+  among listed exceptions, but individually named sugars and other
+  carbohydrate components must not be referred to.
+- Under 1.2.7-5, the Standard does not apply to specified foods, including
+  food intended for further processing, packaging or labelling before retail
+  sale.
+- Under 1.2.7-7, claim conditions apply to the applicable food form: as
+  sold, as prepared, reconstituted or drained as specified. Under 1.2.7-11,
+  a non-as-sold claim must be stated with the form of food to which it
+  relates.
+- Standard 1.2.7-10 does not prescribe claim words. The descriptor does not
+  create a closed synonym list or authorize automatic wording equivalence.
+
+Standard 1.2.8-2 and -6 make nutrition information relevant to a claim.
+Where a claim requiring nutrition information is made, sugars or carbohydrate
+claims require a declaration of the presence or absence of dietary fibre in
+the NIP under 1.2.8-6(5), in accordance with S12-3; absence is indicated by
+“0” under 1.2.8-6(6). Applicable exemptions and presentation still need to
+be evaluated. A sugars value in an NIP alone does not establish the
+added-ingredient or hydrolysis conditions.
+
+#### Transition conflict: reviewer decision required
+
+P1063 clause 3 commenced on gazettal, **2024-10-29**. Clause 4(4)(b) defines
+the transition period as commencing on that date and ending **48 months after
+the commencement of P1062**. P1062 clause 3 commenced on gazettal,
+**2023-12-13**. A literal calendar reading therefore points to an end around
+**2027-12-13**, not the **2028-10-29** end date and **2030-10-30**
+post-transition end previously recorded in [the nutrient catalogue research](./nutrient-catalogue-research.md)
+and [requirements snapshot](./requirements.md). The precise endpoint and
+post-transition calculation also need confirmation.
+
+During the transition, P1063 permits sale under either the Code as in force
+without the variations or the Code as amended by them. During the
+post-transition period, that choice is limited to food products packaged and
+labelled before the end of the transition period. The text does not specify a
+separate date rule for when a claim is drafted in software. **Do not encode
+either date interpretation or evaluate transitional eligibility until R5-03
+is answered.**
+
+#### Evidence boundary and proposed software policy
+
+The Code requires consideration of added ingredients in compound ingredients
+and of a production-related hydrolysis condition. The Code text examined does
+not specify the software's supplier-document standard, sampling policy or
+how to resolve incomplete source evidence. The following are product-policy
+recommendations, not additional legal requirements:
+
+- A possible PASS requires complete, current, recursively covered
+  composition and ingredient identity evidence for the entire formulation,
+  plus the product form/category, sugars concentration evidence, and
+  production facts needed for every condition.
+- An unknown or undisclosed compound-ingredient composition does not
+  establish absence. Return REVIEW REQUIRED; do not infer absence from an
+  ingredient declaration omission or incomplete supplier specification.
+- A recorded added-sugar ingredient, including one within a confirmed nested
+  compound ingredient, supports a negative outcome for the added-ingredient
+  condition. Preserve its ingredient path in the trace.
+- Do not infer the sugars concentration from recipe names alone. Do not infer
+  that processing did not hydrolyse carbohydrates merely because the
+  ingredient list is unchanged.
+- Product classification as solid or liquid, and prescribed-beverage status
+  where relevant to concentrated/deionised juice, must be supported. Do not
+  guess density or food category.
+- Processing aids and ingredients omitted from a declaration under another
+  rule need reviewer interpretation where their status as “added ingredient”
+  for this claim is uncertain.
+
+#### Examples and implementation test boundaries
+
+| Scenario | Expected handling |
+| --- | --- |
+| Complete evidence shows honey, malt extract, sucrose or another listed added sugar in the formulation | Negative condition; identify the source and nested path |
+| A premix has missing or incomplete composition | REVIEW REQUIRED; absence is unproven |
+| No listed added ingredient is evidenced, but sugars exceed 10 g/100 g solid or 7.5 g/100 mL liquid | Negative concentration condition |
+| Sugars equal the applicable maximum | Test the boundary separately; “does not exceed” includes equality for that condition only |
+| Hydrolysis increased concentration and the final concentration is exactly 1.5% | Test the “not greater than 1.5%” exception |
+| Hydrolysis increased concentration and final concentration is greater than 1.5% | Negative hydrolysis condition |
+| Concentrated/deionised fruit or vegetable juice is in a confirmed prescribed beverage | Do not count it under that listed added-sugar item; other conditions still apply |
+| Claim says “Unsweetened” and a separately listed sweetener or S11-2(3) sugar is present | Fails the additional “Unsweetened” condition even if “No added” conditions are satisfied |
+| Product form, serving basis, transition dates or any required composition fact is unknown/conflicting | REVIEW REQUIRED; never PASS |
+
+Tests for CRS9a should cover present, absent, unknown and nested ingredients;
+complete versus incomplete supplier composition; exact wording versus
+unmatched wording; solid/liquid and prescribed-beverage classification;
+concentration equality and just-over boundaries; hydrolysis at, below and
+above 1.5%; “No added” versus “Unsweetened”; food-state handling; NIP
+interaction; and transition endpoints only after R5-03 is resolved.
+
+#### Reviewer gates and status
+
+- **R5-03 (blocking):** reconcile P1063 clause 4(4)(b)'s reference to P1062's
+  commencement with the dates previously recorded; confirm transition and
+  post-transition endpoints, endpoint treatment and the required product
+  packaging/label date facts.
+- **R5-C1-05:** agree acceptable supplier and formulation evidence for
+  no-added claims, including recursive composition and how unknown
+  subcomposition is handled.
+- **R5-C1-07:** approve the exact wording mappings; distinguish “No added”
+  from “Unsweetened”, and leave unapproved synonyms review-only.
+- **R5-C1-08:** confirm evidence for food form/state and prescribed-beverage
+  classification where the juice exception is relevant.
+- **R5-C1-13:** agree what production/process evidence is sufficient for
+  carbohydrate hydrolysis and the 1.5% exception, and how processing aids or
+  ingredients omitted from a declaration should be handled.
+
+Verified: the cited current compilations, P1062/P1063 operative transition
+wording, the Schedule 4 claim conditions, compound-ingredient language and
+relevant Standard 1.2.7/1.2.8 interactions. Unresolved: transition endpoints,
+acceptable evidence policy, hydrolysis evidence, incomplete supplier
+composition policy, product classifications and exact user-facing wording.
+No application code, rule data, deterministic behavior or claim output was
+changed by CRS8a.
+
+### CRS8b primary-source research (2026-11-25): gluten-free claims
+
+This bounded specification supports CLAIM-001, TR-004 and TRACE-015. It is
+not rule approval, legal advice or a change to application behavior.
+Current primary Federal Register texts were checked on 2026-11-25:
+
+| Source | Relevant text | Compilation / status |
+| --- | --- | --- |
+| [Schedule 4, F2015L00474](https://www.legislation.gov.au/F2015L00474/2026-04-30/2026-04-30/text/original/epub/OEBPS/document_1/document_1.html) | S4-3, Gluten row | F2026C00415, Compilation 7; effective 2026-04-30 |
+| [Standard 1.2.7, F2015L00394](https://www.legislation.gov.au/F2015L00394/2025-08-13/2025-08-13/text/original/epub/OEBPS/document_1/document_1.html) | 1.2.7-4 to -7, -11 and -12(7) | F2025C00833, Compilation 8; effective 2025-08-13 |
+| [Standard 1.2.3, F2015L00397](https://www.legislation.gov.au/F2015L00397/2024-10-29/2024-10-29/text/original/epub/OEBPS/document_1/document_1.html) | 1.2.3-4 to -7 | F2024C01143, Compilation 6; effective 2024-10-29 |
+| [Schedule 9, F2015L00479](https://www.legislation.gov.au/F2015L00479/2021-02-25/2021-02-25/text/original/epub/OEBPS/document_1/document_1.html) | S9-3 declaration names and exceptions | F2021C00195, Compilation 2; effective 2021-02-25 |
+| [Standard 1.2.8, F2015L00395](https://www.legislation.gov.au/F2015L00395/2026-04-30/2026-04-30/text/original/epub/OEBPS/document_1/document_1.html) | 1.2.8-4 to -6 and -14 | F2026C00411, Compilation 6; effective 2026-04-30 |
+| [Standard 1.1.2, F2015L00385](https://www.legislation.gov.au/F2015L00385/2026-06-09/2026-06-09/text/original/epub/OEBPS/document_1/document_1.html) | Definitions of prescribed beverage and prescribed beverage gluten free claim | F2026C00526, Compilation 21; effective 2026-06-09 |
+
+#### Verified conditions and scope
+
+For the S4-3 **“Free”** gluten descriptor, the food must not contain
+(a) detectable gluten, (b) oats or oat products, or (c) cereals containing
+gluten that have been malted, or products of such cereals. All three
+exclusions apply: a non-detect result alone does not establish eligibility.
+The separate **“Low”** descriptor requires no more than **20 mg gluten per
+100 g of food**, including equality. It is not the Free standard, and its
+mass basis must not be silently treated as a per-100-mL liquid basis.
+
+Under 1.2.7-12(7), a gluten nutrition content claim may use a Schedule 4
+descriptor with gluten or a synonym of the descriptor, or state that the
+food contains gluten or has a high gluten content. The provision does not
+supply a closed list of equivalent expressions. The app's detection of
+“gluten free” or “free from gluten” is a candidate for user confirmation,
+not an approved legal mapping or claim evaluation.
+
+Standard 1.2.7-4 prohibits nutrition content claims for kava and infant
+formula products. Food containing more than 1.15% alcohol by volume has
+specified exceptions, including a nutrition content claim about gluten
+content; this is not a blanket exception for other claims. Sections
+1.2.7-5 and -6 exclude specified foods and claims from that Standard.
+Section 1.2.7-7 selects the applicable food form: as sold, prepared,
+reconstituted or drained as prescribed by the circumstances. Under -11,
+where the claim relates to a form other than as sold, the claim must state
+the form to which it relates.
+
+#### Allergen declarations, cross-contact and NIP
+
+Standard 1.2.3-4 to -7 and Schedule 9 independently govern declarations of
+listed foods and derivatives in ingredients, compound ingredients,
+additives and processing aids, subject to the applicable exceptions and
+context-specific names. A gluten-free claim must not automatically suppress
+an independently required declaration. Conversely, an exemption from an
+allergen declaration does not itself establish that the Free conditions are
+met. Accidental cross-contact, precautionary allergen statements and
+mandatory ingredient-based declarations are distinct matters; neither an
+empty allergen list nor a blank precautionary statement proves absence of
+gluten or cross-contact. The provisions reviewed do not resolve every
+cross-contact scenario.
+
+Under 1.2.8-4, a nutrition content claim ordinarily is a “claim requiring
+nutrition information”, but a **prescribed beverage gluten free claim** is
+excluded from that definition. Standard 1.1.2 defines a prescribed beverage
+as a standardised alcoholic beverage or a beverage containing at least
+0.5% alcohol by volume; the excluded claim is a gluten nutrition content
+claim for such a beverage using “free” with gluten, or a synonym of that
+descriptor. This exclusion does not mean every such beverage is exempt from
+all NIP requirements: assess other claims, the food and applicable
+1.2.8-5 exemptions separately. Do not generalise it to other drinks or
+claims. The provisions reviewed do not specify a gluten-specific NIP row;
+whether and how 1.2.8-6's general claimed-nutrient provisions apply to a
+particular gluten claim and its presentation remains a reviewer gate.
+
+#### Evidence boundary and proposed software policy
+
+The Free row does not specify a universal detection limit, test method or
+sampling plan. “Not detected” depends on the method and evidence; the Low
+limit must not be substituted for a detection limit. Acceptable supplier
+and laboratory documentation, sampling and cross-contact controls are
+evidence-policy questions, not additional statutory conditions stated in
+the row.
+
+- Use existing recorded ingredient, recursively nested composition and
+  allergen evidence where relevant; preserve the path and conflicting or
+  incomplete evidence. Do not ask again for facts already reliably known.
+- The current declaration-oriented allergen evidence and wheat gluten
+  status are not a finished-food analytical result or a cross-contact
+  assessment. Missing composition or allergen data is not evidence that
+  gluten, oats or malted gluten-containing cereal is absent.
+- Do not infer a satisfactory result from a missing precautionary
+  statement, a declaration exemption, or a single non-detect result.
+  Unknown or conflicting necessary facts remain REVIEW REQUIRED.
+- Any deterministic conclusion requires reviewed wording, applicability,
+  suitable evidence and a provision-level mapping; review-only guidance
+  does not certify a claim. This research does not enable any rule.
+
+#### Examples and boundaries for CRS9b
+
+These are research expectations, not activated outcomes. Separate condition
+findings do not establish that the entire claim is acceptable.
+
+| Scenario | Expected handling |
+| --- | --- |
+| Finished food contains oats or oat products, even with no gluten detected | The Free oats exclusion is not met |
+| Food contains malted cereal containing gluten or a product of it | The Free malted-cereal exclusion is not met |
+| Gluten detected; or reported not detected with no method or representative evidence | Detection is incompatible with the Free condition; an unsupported non-detect result remains REVIEW REQUIRED |
+| Low gluten is exactly 20 mg/100 g; or greater than 20 mg/100 g | Equality meets the Low concentration condition; above it does not. Neither result alone establishes Free |
+| A liquid has only a per-volume measurement | Do not compare directly with the Low mass basis; use a justified conversion or REVIEW REQUIRED |
+| Nested ingredient composition is incomplete or conflicts with supplier evidence | Preserve the path and uncertainty; REVIEW REQUIRED, not presumed absence |
+| A declaration exemption or blank precautionary statement is recorded | Do not infer the Free conditions or absence of cross-contact |
+| Food requires preparation, reconstitution or draining | Assess the applicable form and any required form statement, not an assumed as-sold basis |
+| Gluten claim on food over 1.15% alcohol; kava or infant formula | Check the specific gluten exception; do not extend it to prohibited contexts |
+| Prescribed alcoholic beverage with a Free gluten claim versus an ordinary non-alcoholic beverage | Test the specific 1.2.8 definition and other NIP triggers independently |
+| Confirmed wording, an unmatched possible synonym or unknown product context | Do not turn detection into approval; unmatched or unverified circumstances remain REVIEW REQUIRED |
+
+CRS9b should test known presence, incomplete and conflicting evidence,
+nested paths, wording and applicability, plus artwork/report and backup
+consistency. Analytical thresholds, food-form and NIP decisions must not be
+activated simply because they are described above.
+
+#### Reviewer gates and status
+
+- **R5-C1-07:** approve mappings and handling of gluten-claim synonyms.
+- **R5-C1-08 and -10:** agree evidence for the applicable food form and
+  presentation of non-as-sold claims.
+- **R5-C1-09:** resolve application and presentation of the general NIP
+  provisions for gluten claims, including the specific beverage exclusion
+  and other independent triggers.
+- **R5-C1-14:** agree appropriate finished-food test methods, detection
+  evidence, sampling and supplier/nested-composition evidence.
+- **R5-C1-15:** agree handling of cross-contact evidence, precautionary
+  statements and conflicts with independently assessed declarations.
+
+Verified: the cited Free and Low conditions, wording and applicability
+provisions, declaration distinction, and the prescribed-beverage NIP
+definition. Not verified: a comprehensive Code-wide inventory of every
+gluten-related provision, a universal analytical method or detection
+limit, or an evidence policy sufficient for deterministic results. No
+application code, rule data or claim output changed in CRS8b.
+
+### CRS8c primary-source research (2026-11-25): dietary-fibre claims
+
+This bounded specification supports CLAIM-001, INT-001 and CALC-012. It is
+not rule approval, application behavior, legal advice or a compliance
+conclusion. Current Federal Register texts checked on 2026-11-25:
+
+| Source | Relevant text | Compilation / status |
+| --- | --- | --- |
+| [Schedule 4, F2015L00474](https://www.legislation.gov.au/F2015L00474/2026-04-30/2026-04-30/text/original/epub/OEBPS/document_1/document_1.html) | S4-2 and S4-3, Dietary fibre row | F2026C00415, Compilation 7; effective 2026-04-30 |
+| [Standard 1.2.7, F2015L00394](https://www.legislation.gov.au/F2015L00394/2025-08-13/2025-08-13/text/original/epub/OEBPS/document_1/document_1.html) | 1.2.7-4 to -7 and -10 to -12 | F2025C00833, Compilation 8; effective 2025-08-13 |
+| [Standard 1.1.2, F2015L00385](https://www.legislation.gov.au/F2015L00385/2026-06-09/2026-06-09/text/original/epub/OEBPS/document_1/document_1.html) | Definition of serving | F2026C00526, Compilation 21; effective 2026-06-09 |
+| [Standard 1.2.8, F2015L00395](https://www.legislation.gov.au/F2015L00395/2026-04-30/2026-04-30/text/original/epub/OEBPS/document_1/document_1.html) | 1.2.8-4 to -8 and -11 to -14 | F2026C00411, Compilation 6; effective 2026-04-30 |
+| [Schedule 11, F2015L00481](https://www.legislation.gov.au/F2015L00481/2024-10-29/2024-10-29/text/original/epub/OEBPS/document_1/document_1.html) | S11-4 methods of analysis for fibre | F2024C01138, Compilation 6; effective 2024-10-29 |
+| [Schedule 12, F2015L00482](https://www.legislation.gov.au/F2015L00482/2017-04-13/2017-04-13/text/original/epub/OEBPS/document_1/document_1.html) | S12-3 and S12-6 NIP formats | F2017C00342, Compilation 2; effective 2017-04-13 |
+| [Schedule 13, F2015L00483](https://www.legislation.gov.au/F2015L00483/2021-06-03/2021-06-03/text/original/epub/OEBPS/document_1/document_1.html) | S13-2 small-package claim information | F2021C00621, Compilation 2; effective 2021-06-03 |
+| [Standard 2.9.2, F2015L00417](https://www.legislation.gov.au/F2015L00417/2024-09-13/2024-09-13/text/original/epub/OEBPS/document_1/document_1.html) | 2.9.2-2, -8, -11 and -12 | F2024C00903, Compilation 4; effective 2024-09-13 |
+| [Standard 2.6.4, F2015L00467](https://www.legislation.gov.au/F2015L00467/asmade/2015-04-01/text/original/epub/OEBPS/document_1/document_1.html) | 2.6.4-2 and -5 | As made; in force from 2016-03-01 |
+
+#### Verified wording, thresholds and claim basis
+
+Schedule 4 S4-3's Dietary fibre row has a general condition of **at least
+2 g per serving**, unless the claim is about low or reduced dietary fibre.
+The **“Good source”** descriptor additionally requires **at least 4 g per
+serving**. Standard 1.2.7-12 applies the applicable general and specific
+conditions; therefore exactly 4 g satisfies both for this descriptor,
+whereas 2 g alone does not satisfy Good source. The separate “Excellent
+source” descriptor requires 7 g per serving. The increased-fibre
+descriptor has additional reference-food conditions. Neither is included in
+the current draft check.
+
+Standard 1.2.7-10 does not prescribe a closed list of claim words, and
+-12 addresses descriptors and their synonyms. S4-3 lists “Good source”,
+not a separate “Source” descriptor. Do not silently map “source of fibre”
+or another phrase to the Good source rule, or assume the general 2 g
+condition alone settles its wording. Review equivalence and context under
+R5-C1-07. The Code's separate treatment of a permitted voluntary
+NIP declaration is not approval of a “source” claim.
+
+Standard 1.1.2 defines a serving as an amount constituting **one normal
+serving** when prepared according to the manufacturer's directions or when
+no further preparation is required before consumption, with a specific
+meal-replacement provision. It does not prescribe one universal portion
+size for fibre claims. A saved serving is not automatically a confirmed
+normal serving; retain the product facts and evidence needed to determine
+the applicable serving.
+
+Under 1.2.7-7, claim conditions apply to the applicable food state: as sold
+when the food may be prepared with other food or consumed as sold; as
+prepared when preparation and consumption according to directions are
+required; after reconstitution with water when required; or after draining
+when required. Under -11, a nutrition content claim must be stated together
+with the food form to which it relates unless that form is as sold. The
+serving and fibre amount must refer to the applicable state. Do not substitute
+a per-100 quantity for a per-serving quantity, or convert an mL serving
+from a per-100-g amount without a supported mass/volume conversion.
+
+Kava and infant formula products are prohibited contexts for nutrition
+content claims under 1.2.7-4. Food above 1.15% alcohol by volume has listed
+exceptions, but a dietary-fibre claim is not among those listed. The
+infant-formula prohibition must not be extended to all foods for infants.
+Sections -5 and -6 exclude specified foods and claims from the Standard.
+
+#### Nutrition information and cohort interactions
+
+- For an applicable claim requiring nutrition information, 1.2.8-6(1)(d)(iv)
+  requires the name and average quantity of the claimed nutrient per
+  serving and unit quantity. Under -6(5), a fibre claim also requires
+  declaration of the presence or absence of dietary fibre under S12-3;
+  -6(6) specifies “0” for absence under -6(5). This is separate from
+  establishing the claim threshold.
+- Under 1.2.8-7(7), a dietary-fibre NIP declaration must be determined
+  under S11-4, which lists AOAC methods 985.29, 991.43 and 2017.16 for
+  dietary fibre, and additional specified methods for particular fibres.
+  It addresses overlap when more than one method is used. This NIP method
+  requirement is not, by itself, a universal supplier-versus-laboratory
+  evidence hierarchy for every claim.
+  Section -7(3) limits panel quantities to no more than three significant
+  figures; it does not prescribe a claim tolerance or establish that a
+  rounded display figure is the threshold input.
+- For a qualifying small package with an applicable claim, 1.2.8-14 and
+  S13-2 specify information rather than necessarily a full NIP: the
+  dietary-fibre/sugars/carbohydrate row includes energy per serving and
+  carbohydrate, sugars and dietary fibre present per serving. Other
+  applicable -14 particulars must also be considered. Do not infer that a
+  small package has no claim-related information requirements.
+- Under 2.9.2-11, **food for infants** need not comply with 1.2.8-6(5) or
+  1.2.8-14, among other listed provisions, and its NIP must use S12-6.
+  Section 2.9.2-11 does not list -6(1) as an exception; S12-6 provides
+  space for another nutrient that must be declared. Section -6(6) refers
+  specifically to absence under -6(5); do not describe it as separately
+  listed in the infant-food exception. Dehydrated or concentrated infant
+  food has the reconstitution directions and NIP basis in 2.9.2-12.
+  The protein-specific 2.9.2-8(2) condition is not a fibre threshold.
+- The food-state NIP provisions in 1.2.8-11 to -13 apply when their
+  specified circumstances are met. In particular, -13 requires an
+  additional combined-food column and prepared serving size when it applies
+  and a claim requiring nutrition information is made. Assess infant-food
+  exceptions separately, including the exception from -11.
+- For formulated caffeinated beverages, 2.6.4-5 separately requires
+  caffeine and listed-substance declarations and advisories; those
+  declarations may not be placed in the NIP. The provisions checked do
+  not supply a separate fibre threshold or replace the fibre NIP analysis.
+
+#### Reconciliation with the existing draft check
+
+The unreviewed [draft rule](../packages/rules/data/release-0.1.0-draft.json)
+`claim.good-source-dietary-fibre` already records the 2 g general and 4 g
+Good source conditions per serving and the main claim restrictions. Its
+wording set is a draft software list, not an exhaustive Code list. The rule
+remains draft, and `requiredNipRows` and mandatory statements in the
+catalogue remain unmapped; do not activate or silently broaden it.
+
+The existing [claim calculation](../apps/web/src/claim-checks.ts) derives
+fibre per serving from saved as-sold recipe, finished-food or retained
+nutrition where supported, using serving mass and density where needed.
+It withholds unsupported prepared/combined-food calculations, conflicting
+bases and missing values. Official results remain REVIEW REQUIRED for the
+draft rule; illustrative comparisons are not regulatory decisions. The
+current check does not establish that the saved serving is a normal serving,
+resolve all non-as-sold states or generate the required claim-related NIP.
+
+The separate claim-related NIP review identifies dietary fibre. CRS9c
+corrected its availability check to follow the selected current
+ingredient-based, finished-food or retention basis. This availability
+indicator does not complete the NIP pathway or establish a regulatory
+conclusion.
+
+#### Examples and boundaries for CRS9c
+
+These are specification examples, not activated outcomes. Matching a
+threshold does not resolve other conditions, evidence or applicability.
+
+| Scenario | Expected handling |
+| --- | --- |
+| Exact Good source; 3.999 g, 4 g or above 4 g fibre per applicable serving | Below 4 does not meet the descriptor condition; equality and above meet that condition only |
+| An applicable non-exception fibre claim at 1.999 g or 2 g per serving | Test the general condition separately; equality meets it, subject to all other requirements |
+| “Source of fibre” or another unreviewed expression | Review wording and applicable conditions; do not silently select Good source or assume the 2 g condition alone is sufficient |
+| Missing, stale, conflicting or incomplete fibre; unknown normal serving | REVIEW REQUIRED, never zero or presumed confirmation |
+| Serving in mL with fibre per 100 g and no reliable conversion | REVIEW REQUIRED; no direct mass-to-volume multiplication |
+| As sold versus required preparation, reconstitution or draining | Select the actual applicable state and serving; include any required form statement |
+| Food may be eaten as sold or prepared with other food | The claim basis under -7(a) is as sold; assess the separate -13 NIP interaction where applicable |
+| Infant formula, food for infants, or food above 1.15% alcohol | Do not conflate infant formula with food for infants; apply each relevant restriction and NIP exception independently |
+| Fibre claim on ordinary versus infant food, small package or formulated caffeinated beverage | Assess the applicable fibre information and format, exceptions, and separate beverage declarations; no universal NIP shortcut |
+| Finished-food or retained fibre selected instead of ingredient estimates | Check that claim amount and NIP availability refer to the same current selected basis; do not infer availability from an unselected or unusable route |
+
+Later tests should cover below/at/above thresholds, unrounded per-serving
+calculations, normal-serving evidence, mass/volume conversion, relevant
+wording, prohibited and excluded contexts, missing or conflicting data,
+prepared/reconstituted/drained handling, cohort-specific NIP interactions,
+and artwork/report consistency. Unreviewed claims remain REVIEW REQUIRED.
+
+#### Reviewer gates and status
+
+- **R5-C1-03 and -08:** agree evidence for a normal serving, applicable
+  state and borderline classification; distinguish claim and NIP bases.
+- **R5-C1-07 and -10:** agree wording equivalence and presentation of
+  non-as-sold claims without treating software wording as a closed Code list.
+- **R5-C1-09:** review product-specific NIP implementation, including
+  infant-food S12-6 format, small-package and combined-food interactions.
+- **R5-C1-12:** agree evidence, precision and tolerance policy; the checked
+  provisions do not set a complete software evidence hierarchy or claim
+  rounding policy.
+
+Verified: the cited source text, current thresholds, normal-serving
+definition, food-state and NIP provisions, infant exception and relevant
+beverage declarations. Not verified: a complete Code-wide fibre-claim
+inventory, a universal claim tolerance or sampling policy, or review
+approval of exact wording and evidence. No application code, rule data or
+claim output changed in CRS8c.
+
 ## UXR11 (2026-11-19): provisional FCB caffeine range
 
 The bounded re-check of Standard 2.6.4 (F2015L00467) confirmed the
@@ -722,3 +1198,223 @@ provisional.
 
 Sources checked 2026-11-19: [Standard 2.6.4, F2015L00467](https://www.legislation.gov.au/F2015L00467/asmade/2015-04-01/text/original/epub/OEBPS/document_1/document_1.html);
 [P1056 variation, F2026L00700](https://www.legislation.gov.au/F2026L00700/asmade/2026-06-09/text/original/epub/OEBPS/document_1/document_1.html).
+
+## CRS8d primary-source research (2026-11-26): protein claims
+
+Research only. The Federal Register of Legislation was checked on
+2026-11-26. These findings distinguish express Code conditions from
+questions of wording, evidence and implementation that remain for reviewer
+decision. No rule data or application behavior was changed, and this is not
+a compliance determination.
+
+### Sources checked
+
+| Source | Relevant provisions | Compilation/status checked | Primary source |
+| --- | --- | --- | --- |
+| Standard 1.2.7, Nutrition, health and related claims | 1.2.7-4, -5, -7, -10 to -12, -16 | F2025C00833, Compilation 8; in force 2025-08-13; no later compilation shown on 2026-11-26 | [F2015L00394](https://www.legislation.gov.au/F2015L00394/2025-08-13/2025-08-13/text/original/epub/OEBPS/document_1/document_1.html) |
+| Schedule 4, Nutrition, health and related claims | S4-2 and S4-3, Protein | F2026C00415, Compilation 7; effective 2026-04-30 | [F2015L00474](https://www.legislation.gov.au/F2015L00474/2026-04-30/2026-04-30/text/original/epub/OEBPS/document_1/document_1.html) |
+| Standard 2.9.2, Food for infants | 2.9.2-2, -8, -9, -11 and -12 | F2024C00903, Compilation 4; effective 2024-09-13 | [F2015L00417](https://www.legislation.gov.au/F2015L00417/2024-09-13/2024-09-13/text/original/epub/OEBPS/document_1/document_1.html) |
+| Standard 1.1.2, Definitions used throughout the Code | 1.1.2-2 and -9 | F2026C00526, Compilation 21; effective 2026-06-09 | [F2015L00385](https://www.legislation.gov.au/F2015L00385/2026-06-09/2026-06-09/text/original/epub/OEBPS/document_1/document_1.html) |
+| Standard 1.1.1, Structure of the Code and general provisions | 1.1.1-6 | F2026C00543; latest compilation shown 2026-06-09 | [F2015L00383](https://www.legislation.gov.au/F2015L00383/2026-06-09/2026-06-09/text/original/epub/OEBPS/document_1/document_1.html) |
+| Standard 1.2.8, Nutrition information requirements | 1.2.8-5, -6, -13 and -14 | F2026C00411, Compilation 6; effective 2026-04-30 | [F2015L00395](https://www.legislation.gov.au/F2015L00395/2026-04-30/2026-04-30/text/original/epub/OEBPS/document_1/document_1.html) |
+| Schedule 11, Calculation of values for nutrition information | S11-2 energy factors | F2024C01138, Compilation 6; effective 2024-10-29 | [F2015L00481](https://www.legislation.gov.au/F2015L00481/2024-10-29/2024-10-29/text/original/epub/OEBPS/document_1/document_1.html) |
+| Schedule 12, Nutrition information panels | S12-6 infant-food format | F2017C00342, Compilation 2; latest shown 2017-04-13 | [F2015L00482](https://www.legislation.gov.au/F2015L00482/2017-04-13/2017-04-13/text/original/epub/OEBPS/document_1/document_1.html) |
+| Schedule 13, Nutrition information requirements for small packages | S13-2 | F2021C00621, Compilation 2; latest shown 2021-06-03 | [F2015L00483](https://www.legislation.gov.au/F2015L00483/2021-06-03/2021-06-03/text/original/epub/OEBPS/document_1/document_1.html) |
+| Standard 2.6.4, Formulated caffeinated beverages | 2.6.4-5 | F2015L00467 as made; commenced 2016-03-01 | [F2015L00467](https://www.legislation.gov.au/F2015L00467/asmade/2015-04-01/text/original/epub/OEBPS/document_1/document_1.html) |
+
+### Verified claim conditions and product scope
+
+- Standard 1.1.2-9 includes claims about protein in the definition of a
+  nutrition content claim. Standard 1.2.7-12(2)-(3) requires the applicable
+  general condition and, for an S4-3 descriptor or synonym, its specific
+  condition.
+- Schedule 4 S4-3's Protein row sets a general condition of **at least 5 g
+  protein per serving**, except where the claim is about low or reduced
+  protein. The listed **“Good Source”** descriptor requires **at least 10 g
+  per serving**.
+- The separate **“Increased”** protein pathway requires at least 25% more
+  protein than the same amount of a reference food, which must itself meet
+  the general protein claim condition. Standard 1.2.7-16(1) also requires
+  the reference food and difference to be stated.
+- The Protein row does not provide distinct numeric thresholds for **“High
+  protein”** or **“Excellent source.”** Low/reduced protein is excepted from
+  the general 5 g condition, but the reviewed provisions do not set a
+  separate low/reduced protein threshold. Standard 1.2.7-12(8) permits
+  other descriptors with a listed food property subject to the Standard's
+  other conditions, but the Code does not give “High protein” or “Excellent
+  source” a separate S4-3 threshold. Do not invent a threshold or equate
+  these phrases with “Good Source.” Standard 1.2.7-10 does not prescribe a
+  closed list of words; unlisted wording remains a wording-review matter
+  before the product maps it to a rule.
+- The protein conditions use a **serving**, not a universal per-100-g/mL or
+  per-package amount. Standard 1.1.2-2 defines a serving by reference to
+  one normal serving when prepared according to directions, or when no
+  further preparation is required. Standard 1.2.7-7 applies the claim to
+  the relevant state (as sold, prepared, reconstituted or drained), and
+  -11 requires the food form to be stated unless it is as sold.
+- Standard 1.2.7-4 prohibits nutrition content and health claims about
+  infant formula products and kava. Foods above 1.15% alcohol by volume are
+  restricted, with listed exceptions that do not include protein claims.
+  Standard 1.2.7-5 separately excludes specified foods, including food
+  intended for further processing, packaging or labelling before retail
+  sale. These rules do not make all food for infants an infant formula
+  product.
+- Standard 2.9.2-2 defines food for infants; Standard 1.1.2-2 defines an
+  infant as a person under 12 months. The food-for-infants definition
+  excludes infant formula products and specified other categories.
+  Standard 2.9.2-8(2) states that a claim must not be made that food for
+  infants is a source of protein unless at least **12% of its average
+  energy content is derived from protein**. This is additional to other
+  applicable claim conditions. The provision does not expressly resolve
+  whether S4-3 “Good Source” is included in “a source of protein”; R5-C1-02
+  remains open.
+- Standard 2.9.2-8(1)(b) separately requires a warning when food for
+  infants contains **more than 3 g protein per 100 kJ**. This warning is
+  not the 12% claim condition. Standard 2.9.2-9(1)'s prohibition on
+  representing food as the sole or principal source of nutrition is also
+  distinct.
+
+### Nutrition information, calculation and evidence
+
+- Standard 1.2.8-5 generally requires a NIP on packaged food and removes
+  specified exemptions when a claim requiring nutrition information is
+  made, including a protein nutrition content claim. Under -6(1), protein
+  is declared per serving and per unit quantity in the panel.
+- A non-infant small package (surface area under 100 cm²) may use the
+  claim-related information in 1.2.8-14 and Schedule 13 S13-2 rather than
+  a full NIP; the “any nutrient” entry includes the average amount of
+  protein per serving. Food for infants is not covered by this small-package
+  exemption. Standard 2.9.2-11 requires the infant-food NIP format in
+  Schedule 12 S12-6, including protein per serving and per 100 g or 100 mL,
+  and disapplies 1.2.8-14 for infant food.
+- Standard 2.9.2-12 sets NIP directions and basis for dehydrated or
+  concentrated infant foods. Standard 1.2.8-13 may require an additional
+  combined-food column when its preparation/consumption conditions apply
+  and a claim requiring nutrition information is made.
+- Schedule 11 S11-2 specifies **17 kJ/g for protein** in calculating
+  energy. This is relevant to the infant 12% condition, but 2.9.2-8(2)
+  does not state the ratio formula or fully specify how quantities must be
+  aligned to one food-state basis.
+- Standard 1.1.1-6 says the manufacturer/producer selects the method
+  considered best to represent an average quantity required for food
+  labelling, accounting for lot-to-lot variation; it lists analysis,
+  ingredient calculation, and generally accepted relevant data. This does
+  not prescribe a claim-specific evidence hierarchy, analytical mandate,
+  tolerance policy or guarantee that recipe-derived values are sufficient
+  for a protein claim.
+- For formulated caffeinated beverages, Standard 2.6.4-5 separately
+  requires caffeine and listed-substance declarations and advisories and
+  says these declarations may not be placed in the NIP. This does not
+  replace the ordinary protein-claim or protein-NIP requirements.
+
+### Boundary examples and reviewer gates
+
+These examples illustrate only the cited conditions; they are not
+compliance decisions:
+
+| Example | What the source condition says |
+| --- | --- |
+| Ordinary “source of protein” at 4.9 g or exactly 5 g per serving | Below 5 g does not meet the general condition; exactly 5 g meets that condition only. |
+| “Good Source” at 9.9 g or exactly 10 g per serving | Below 10 g does not meet its descriptor condition; exactly 10 g meets that condition only. |
+| “Increased protein” | Uses the 25% comparison pathway and a reference food meeting the general protein condition; the reference and difference must be stated. |
+| Food for infants with exactly 12% of average energy from protein | Reaches the numeric phrase in 2.9.2-8(2), if that provision applies to the wording; other conditions remain. |
+| Food for infants at exactly 3 g versus more than 3 g protein/100 kJ | Only the latter crosses the separate warning threshold in 2.9.2-8(1)(b). |
+| “High protein,” “Excellent source,” or low/reduced protein wording | No separate numerical threshold was verified for those phrases; retain review rather than inventing one. |
+
+**Open decisions:** R5-C1-02 remains reviewer-required: whether
+2.9.2-8(2) covers all protein-source wording, including “Good Source”; what
+same-state calculation interprets the 12% condition using the 17 kJ/g
+factor; and what evidence, lot-variation and tolerance policy support the
+protein and total-energy values. R5-C1-07 remains open for exact wording and
+descriptor mapping. Serving/state evidence, including infant-product
+classification, also remains a review gate. No source establishes that a
+recipe calculation or supplier value is automatically sufficient.
+
+**CRS8d status:** Research complete on 2026-11-26. The sources and bounded
+findings are recorded above; protein claim behavior remains review-only
+pending wording, infant-condition and evidence decisions. No application
+code or rule data was changed or activated in CRS8d.
+
+### CRS9d implementation reconciliation (2026-11-26)
+
+The application now contains a draft-only rule for the exact “Good source
+of protein” wording. It derives the per-serving amount from saved Product
+nutrition and reports the 5 g general condition separately from the 10 g
+descriptor threshold. Official results remain REVIEW REQUIRED. Missing
+Product type and the selected Food for infants workflow block illustrative
+threshold outcomes; the app does not calculate the 12% energy condition or
+the separate protein warning. Other wording remains unlinked/review-only.
+Protein-row availability does not establish NIP format or completeness.
+Evidence, serving and state adequacy, and infant-condition interpretation
+remain reviewer gates. No rule was activated or regulatory acceptance
+implied.
+
+## CRS10 comparative and health-claim planning (2026-11-26)
+
+This is a bounded primary-source map to plan later work, not a rule
+specification, reviewer approval or claim assessment. Sources were checked
+on 2026-11-26. No code, rule data or claim support changed.
+
+### Sources and mapped provisions
+
+| Primary source | Version checked | Relevant provisions |
+| --- | --- | --- |
+| [Standard 1.2.7 Nutrition, health and related claims](https://www.legislation.gov.au/F2015L00394/2025-08-13/2025-08-13/text/original/epub/OEBPS/document_1/document_1.html) | F2025C00833, Compilation 8; in force 2025-08-13 | -2 (definitions including reference food and NPSC); -7 (food state); -9 (vitamin/mineral comparisons); -11 (food-form statement); -16 (comparative claim and required reference/difference); -18 to -27 (health-claim pathways, NPSC, statements and NIP dependencies). |
+| [Schedule 4 Nutrition, health and related claims](https://www.legislation.gov.au/F2015L00474/2026-04-30/2026-04-30/text/original/epub/OEBPS/document_1/document_1.html) | F2026C00415, Compilation 7; effective 2026-04-30 | S4-3 comparative descriptor conditions; S4-4 high-level health relationships; S4-5 general-level health relationships; S4-6 NPSC categories/criterion. |
+| [Schedule 5 Nutrient profiling scoring method](https://www.legislation.gov.au/F2015L00475/2022-09-01/2022-09-01/text/original/epub/OEBPS/document_1/document_1.html) | F2022C01053, Compilation 5; effective 2022-09-01 | S5-2 to S5-7 scoring method and related calculation provisions. |
+| [Schedule 6 Systematic review](https://www.legislation.gov.au/F2015L00476/asmade/2015-04-01/text/original/epub/OEBPS/document_1/document_1.html) | F2015L00476; effective 2016-03-01 | S6-2 systematic-review requirements relevant to self-substantiated general-level claims. |
+
+### Claim-family mapping and limits
+
+| Family | Data and decisions a later bounded turn must map | Boundary |
+| --- | --- | --- |
+| Comparative nutrition claims | Exact wording and S4-3 descriptor; reference-food identity and suitability; claimed/reference values on a comparable basis and food state; evidence for both; calculation and presentation of the required difference; relevant NIP and prohibited-context interactions. Start with the already named reduced-fat example rather than a universal comparative-claim catalogue. | Standard 1.2.7-16 verifies the comparative provision; the earlier “section number TO BE VERIFIED” note is now reconciled. A reference definition does not by itself determine whether a proposed food is suitable. The app must not infer reference suitability, wording equivalence or support from a nutrient amount alone. |
+| Pre-approved health claims | Exact S4-4/S4-5 relationship and conditions; population group; dietary context and associated statements; confirmed food form; NPSC category and complete, evidenced inputs; NIP declarations and exceptions. Select exact rows for research instead of treating “health claims” as one general family. | NPSC calculation is not itself a health-claim eligibility decision. Relationship/wording matches, category assignment, evidence suitability and exceptions need review. A calculated score alone must never imply that the health claim is eligible. |
+| Self-substantiated general-level health claims | If separately approved for research, map Standard 1.2.7-18(3)(b), -19 and Schedule 6 S6-2, including systematic-review, notification, record and competent-expert responsibilities. | Remains out of scope and review-only. The app must not create or certify scientific substantiation or infer that a notification is an endorsement. |
+
+**Existing work and gaps:** The requirements already specify a reference food
+and displayed difference (REG-CLAIM-002), and health eligibility, NPSC,
+food-form, wording, context and evidence gates (REG-CLAIM-003, CLAIM-003).
+Comparative and health claims are already routed to REVIEW REQUIRED. The new
+source map verifies Standard 1.2.7-16 and identifies which S4/Schedule 5
+areas future research must scope. Descriptor-by-descriptor comparative
+mapping, specific health-relationship selection, NPSC category/input
+evidence policy, exact context wording, claim-triggered NIP mapping and
+transition analysis are not complete. R5-03 remains blocking for the
+added-sugar transition; R5-04, R5-C1-04 and R5-C1-12 remain open.
+
+### Proposed follow-on turns and gates
+
+1. **Comparative source research (small):** Map a selected reduced-fat
+   wording to its exact S4-3 row and Standard 1.2.7-2/-7/-9/-11/-16. Define
+   the required reference facts, evidence questions, comparison basis,
+   difference presentation, NIP interactions, exclusions and boundary
+   fixtures. Gate: reviewer approves wording, reference suitability/evidence
+   policy, display, exclusions and unresolved interpretations.
+2. **Comparative implementation (medium, conditional):** Only after
+   reviewer and product-scope approval, implement the bounded reviewed
+   inputs and explanation/checklist. Test complete, missing, conflicting and
+   unsupported reference cases and version changes. Keep official results
+   REVIEW REQUIRED unless a separate activation decision is recorded.
+3. **Pre-approved health/NPSC source research (large):** Select exact
+   S4-4/S4-5 relationship rows. Map conditions, population/context text,
+   NPSC category and Schedule 5 input/calculation evidence, exceptions and
+   NIP dependencies. Gate: reviewer approves selected relationships,
+   category/evidence policy and supported/unsupported boundaries; any
+   inclusion of NPSC also requires product-scope approval.
+4. **Pre-approved health implementation (large, conditional and
+   relationship-scoped):** Only after those approvals, implement the
+   specific reviewed mappings and NPSC checks with per-condition
+   explanations and boundary tests. Unmapped relationships, ambiguous
+   context, incomplete evidence and unresolved exceptions remain
+   REVIEW REQUIRED. A separate activation decision is required.
+5. **Self-substantiation:** No implementation turn is proposed. Keep
+   review-only unless separately scoped with competent scientific and
+   regulatory review.
+
+This review did not complete descriptor-level or relationship-level
+interpretation, establish evidence sufficiency, settle NPSC edge cases or
+exhaustively assess claim-specific transitions. In particular, it does not
+resolve R5-03. Recheck source versions and transitional provisions before
+future rule data is authored. No research finding implies legal compliance
+or public-release approval.

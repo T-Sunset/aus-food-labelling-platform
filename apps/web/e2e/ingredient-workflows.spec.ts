@@ -1008,7 +1008,7 @@ test('fictional cakes and cookies retain evidence through edits and backup resto
     const reviewReport = await downloadReviewReport(page);
     expect(reviewReport).toContain('Product: Example first cake.');
     expect(reviewReport).toContain('52.96 g');
-    expect(reviewReport).toContain('Claims are not added to the draft label');
+    expect(reviewReport).toContain('Claim wording is shown exactly as entered');
     expect(reviewReport).toContain('This is an incomplete review copy, not a finished or approved label for food packaging.');
     expect(reviewReport).toContain('does not certify legal compliance');
     expect(reviewReport).toContain('Warnings, other mandatory content, exemptions, and physical print legibility are not fully assessed.');
@@ -1053,7 +1053,7 @@ test('fictional cakes and cookies retain evidence through edits and backup resto
     await page.getByRole('button', { name: 'Ingredients', exact: true }).click();
     await page.getByRole('button', { name: 'Edit ingredient Test flour' }).click();
     await openIngredientSection(page, 'Nutrition');
-    await page.getByLabel('Protein').fill('20');
+    await page.getByRole('textbox', { name: 'Protein g/100 g' }).fill('20');
     await page.getByRole('button', { name: 'Save ingredient draft' }).click();
     await selectLabel(page, 'Example first cake');
     await openSavedLabel(page, 'First cake pack');

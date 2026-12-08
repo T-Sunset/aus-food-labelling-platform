@@ -556,7 +556,7 @@ export function makeLabelDraft(
         && item === 'Nutrition is only supported for food as sold; preparation or processing needs consultant calculation')) continue;
     addMissing(item, 'nutrition', section('nutrition'), rootRecipe);
   }
-  warnings.add('Draft only. Nutrition uses supplier data and NPC rounding; the rounding stage and all label content need consultant review.');
+  warnings.add('Draft only. Nutrition inputs and NPC rounding need consultant review; all label content also needs review.');
   return { missing: [...missing], issues: [...issues.values()], declaration, declarationTextSources, declarationInputs, pack: makePackDraft(product, labelPackCopy), allergens, allergenTrace, allergenEvidence: evidence,
     allergenDeclarationTerms: [...allergenDeclarationTerms], allergenDeclarationReady,
     pendingAllergens: [...pendingAllergens], warnings: [...warnings], additivesComplete, nutrition, nutritionPanel,

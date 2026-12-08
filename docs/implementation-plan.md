@@ -26,8 +26,10 @@ design discussion, UXS2-UXS6 implementation, the UXS7 Label design
 discussion, UXS8-UXS11 implementation, UXS12 regression gate, UXS13
 claims-roadmap discussion, CRS1 design, CRS2 local detection, CRS3
 candidate resolution, CRS4 missing-fact guidance and CRS5 first-five-claim
-research, CRS6 claim/NIP interaction reporting and CRS7 review-copy claim
-rendering are complete. CRS8a is next.
+research, CRS6 claim/NIP interaction reporting, CRS7 review-copy claim
+rendering, CRS8a/CRS9a no-added-sugar work, CRS8b/CRS9b gluten-free work and
+CRS8c fibre research, CRS9c, CRS8d protein research and CRS9d are complete.
+CRS10 and CRS11 are complete as the current claims engineering sequence.
 Earlier plans and their progress are retained as history.
 **Audience:** engineers and AI agents implementing the product.
 **Related documents:** `AGENTS.md` (always-on agent rules), `docs/requirements.md` (the contract), `docs/reviewer-questions.md` (questions for the human regulatory reviewer).
@@ -79,7 +81,7 @@ The completed UXS sequence followed the UXR track. The Formulation, Product
 and Label directions are agreed; details assigned to the claims roadmap's
 later discussion turns remain open. No application changes or new regulatory
 approvals were made by recording this plan or completing UXS1 or UXS13.
-The claims roadmap below follows UXS13; CRS8a is the next turn. Work
+The claims roadmap below follows UXS13; CRS9c is the next turn. Work
 sequentially, with one turn per step as the target and two or three at most;
 agree a bounded split
 before proceeding if a step cannot fit. Update this plan and relevant ADRs
@@ -874,11 +876,47 @@ supplier evidence, missing information and reviewer gates, with examples
 and test boundaries. Incomplete composition does not establish that nothing
 was added (CLAIM-001, DATA-003, TRACE-015; R5-03, R5-C1-05).
 
+**CRS8a status:** Complete, 2026-11-25. Current primary sources confirm
+the no-added-sugar conditions, including added-ingredient and nested
+compound-ingredient checks, sugars concentration limits, the production
+hydrolysis condition and the separate “Unsweetened” descriptor. Standard
+1.2.7 restrictions, food-state conditions and the Standard 1.2.8 NIP
+interaction were recorded with examples and test boundaries. The P1063
+transition clause appears inconsistent with dates previously recorded in
+project documents; R5-03 is blocking, and neither interpretation is encoded.
+R5-C1-05, R5-C1-07, R5-C1-08 and new R5-C1-13 capture evidence and
+classification gates. No code or rule data changed.
+
 **CRS9a entry:** CRS8a's specification is available. **Exit:** Implement
 only the evidenced, safely supported slice; otherwise retain explicit
 review-only behavior and record the blocker. Verify present, absent,
 unknown and nested ingredients, wording, applicability and date boundaries,
 plus artwork/report and saved-data consistency (CLAIM-003, CLAIM-004).
+
+**CRS9a implementation:** For a confirmed nutrition-content claim with no
+selected rule, the exact "no added sugar" or "no added sugars" wording
+(including case, spacing and hyphen variations) gets a review-only checklist,
+reusing saved sugars nutrition and the claim-related NIP review. It does not
+assess ingredient identity, complete or nested composition, hydrolysis,
+applicability, wording equivalence or transition dates. No question is added
+to the ingredient or claim forms. Unknown nutrition stays unavailable and
+neither PASS nor FAIL is produced. A different selected rule is not replaced.
+
+R5-03 and R5-C1-05/07/08/13 remain open: the app has no reviewed transition
+interpretation or adequate composition and process evidence for a
+deterministic no-added-sugar rule. Threshold and hydrolysis comparisons,
+ingredient-path findings and actual packaging/sale date eligibility are
+therefore deferred, including their boundary tests. Existing saved-record
+timestamps are not treated as regulatory dates.
+
+**CRS9a status:** Complete, 2026-11-25, as the explicitly review-only
+slice permitted by the exit criteria. The focused tests cover saved
+nutrition, missing and nested composition, wording and unsupported
+contexts, non-evaluation at concentration and record-date boundaries,
+and consistent artwork, report and saved data. They do not test deferred
+threshold, hydrolysis or regulatory-date decisions. Verified 658 unit and
+property tests, 77 browser tests including accessibility, typecheck, lint,
+build and draft rule validation (CLAIM-003, CLAIM-004, DATA-003).
 
 #### CRS8b / CRS9b - Gluten-free claims
 
@@ -888,12 +926,45 @@ allergen and cross-contact limitations, and reviewer gates, with examples
 and test boundaries. A missing allergen entry is not evidence of absence
 (CLAIM-001, TR-004, TRACE-015).
 
+**CRS8b status:** Complete, 2026-11-25. The
+[research record](./mvp-regulatory-research.md#crs8b-primary-source-research-2026-11-25-gluten-free-claims)
+documents the Free exclusions, the distinct Low mass-based limit, wording,
+food form, alcohol restrictions, allergen declarations, cross-contact and
+NIP interaction, including the prescribed-beverage exclusion. R5-C1-07
+through -10 and -14/-15 retain wording, presentation and evidence gates.
+Current declaration evidence is not a finished-food gluten test. No rule
+or application behavior changed (CLAIM-001, TR-004, TRACE-015).
+
 **CRS9b entry:** CRS8b's specification is available. **Exit:** Implement
 only the evidenced, safely supported slice; otherwise retain explicit
 review-only behavior and record the blocker. Test known presence, incomplete
 or conflicting evidence, nested ingredients, applicability and relevant
 wording, along with artwork/report and backup consistency (CLAIM-003,
 CLAIM-004).
+
+**CRS9b implementation:** Confirmed nutrition-content claims with no
+selected rule and exact "gluten free" or "free from gluten" wording
+(including case, whitespace and hyphen variations) receive a review-only
+checklist. It reuses saved wheat, barley, oats and rye allergen-declaration
+assessments as review leads, including relevant contradictions and nested
+source paths. These do not prove finished-food gluten status or whether
+oats or malted cereal is present or absent. No extra entry fields are added.
+The app does not decide the Free conditions, product applicability,
+food-form or NIP requirements, wording equivalence or cross-contact. Other
+wording and selected rules retain their existing routing.
+
+R5-C1-07 through -10 and -14/-15 remain open; the app lacks reviewed
+wording and sufficient finished-food testing, composition and
+cross-contact evidence to make a deterministic gluten-free claim decision.
+No rule is activated; all checklist conditions remain REVIEW.
+
+**CRS9b status:** Complete, 2026-11-25, as the review-only slice permitted
+by the exit criteria. Tests cover relevant recorded cereal assessments,
+absent, unknown, conflicting, missing and nested evidence, wording and
+product contexts, and artwork, report, saved-label and backup consistency.
+Verified 100 related unit tests, 27 claim and label browser journeys
+(including accessibility), typecheck, lint and web build (CLAIM-003,
+CLAIM-004, DATA-003).
 
 #### CRS8c / CRS9c - Fibre claims
 
@@ -903,10 +974,44 @@ requirements; reconcile with the existing good-source draft check. Record
 sources, examples, boundaries and reviewer gates (CLAIM-001, INT-001;
 R5-C1-03).
 
+**CRS8c status:** Complete, 2026-11-25. The
+[research record](./mvp-regulatory-research.md#crs8c-primary-source-research-2026-11-25-dietary-fibre-claims)
+reconciles the existing draft Good source threshold with the general
+condition, normal serving, food state, NIP method and cohort-specific
+exceptions. Unreviewed wording, evidence and presentation remain gated.
+The existing selected-basis/NIP-availability mismatch is recorded for
+CRS9c. No application or rule data changed (CLAIM-001, INT-001, CALC-012).
+
 **CRS9c entry:** CRS8c's specification is available. **Exit:** Extend or
 reuse the existing check only where supported, otherwise keep review-only
 behavior and record the blocker. Test missing fibre, serving and food-state
 bases, boundaries, non-applicability and artwork/report consistency
+(CLAIM-003, CLAIM-004, CALC-012).
+
+**CRS9c implementation:** Kept the exact Good source of dietary fibre
+calculation on the existing per-serving rule and current supported as-sold
+nutrition basis. Added boundary coverage around 3.999 g, 4 g and the separate
+2 g general condition, plus missing fibre/serving, unsupported non-as-sold
+states, prohibited contexts and review artwork/report behavior. Fixed the
+claim-related fibre-row availability indicator to follow the selected
+ingredient, finished-food or retention basis and to withhold availability
+when that basis is stale or lacks fibre. The indicator remains
+REVIEW REQUIRED; the NIP interaction is not claimed complete.
+
+The exact rule is still draft, so official results cannot PASS or FAIL.
+Other "source of fibre" wording, serving-normality evidence,
+wording-equivalence judgements, prepared/drained/combined-food evaluation,
+NIP format and cohort-specific exceptions remain reviewer-gated. No rule
+data was activated or changed, and no new form question or saved field was
+added.
+
+**CRS9c status:** Complete, 2026-11-26, as the safely supported slice
+permitted by the exit criteria. Tests cover threshold boundaries,
+per-serving calculation, missing and stale nutrition, serving confirmation,
+unsupported food states, prohibited contexts, selected nutrition-basis
+availability, and artwork/report output. Verified 54 focused unit tests,
+28 claims and label browser tests, typecheck, lint and workspace build. The
+rule remains draft and official results remain REVIEW REQUIRED
 (CLAIM-003, CLAIM-004, CALC-012).
 
 #### CRS8d / CRS9d - Protein claims
@@ -917,11 +1022,50 @@ conditions; record sources, examples, boundaries and reviewer gates,
 including any applicable infant-food question (CLAIM-001, INT-001;
 R5-C1-02).
 
+**CRS8d research:** Checked primary Federal Register legislation on
+2026-11-26. Recorded the ordinary 5 g per-serving protein condition, the
+10 g “Good Source” threshold and the separate increased-claim pathway;
+distinguished unlisted wording, infant food from infant formula, and the
+infant 12%-of-average-energy claim condition from its separate protein
+warning. Recorded NIP differences for ordinary, small-package and infant
+food, the protein energy factor, and the limits of quantity/evidence
+provisions. Sources and boundaries are in
+`docs/mvp-regulatory-research.md` under CRS8d.
+
+**CRS8d status:** Complete, 2026-11-26, as research only. No application
+code or rule data changed. R5-C1-02 remains open on the reach of the
+infant-food source condition, the 12% calculation basis and evidence
+sufficiency; R5-C1-07 remains open on wording. Protein claims remain
+review-only and no unresolved infant or wording pathway may be enabled in
+CRS9d (CLAIM-001, INT-001; R5-C1-02, R5-C1-07).
+
 **CRS9d entry:** CRS8d's specification is available. **Exit:** Implement
 only the evidenced, safely supported slice; otherwise retain explicit
 review-only behavior and record the blocker. Test missing nutrition or
 context, boundaries, non-applicability and artwork/report consistency
 (CLAIM-003, CLAIM-004, CALC-012).
+
+**CRS9d implementation:** Added a draft rule for the exact “Good source of
+protein” wording, deriving the per-serving amount from current saved Product
+nutrition. The checklist keeps the 5 g general condition separate from the
+10 g descriptor threshold. The local scanner suggests only that exact
+wording; other protein descriptors and comparative pathways remain
+unlinked/review-only. An unselected Product type or the Food for infants
+workflow adds a blocking REVIEW condition and prevents an illustrative
+threshold outcome. No infant 12% calculation or separate protein warning is
+implemented. The protein row reports data availability only; complete NIP
+formatting remains REVIEW REQUIRED.
+
+The rule remains draft and official results remain REVIEW REQUIRED. Evidence
+sufficiency, normal-serving and food-state support, exact wording beyond the
+listed phrase, and Standard 2.9.2-8(2)'s reach and calculation basis remain
+reviewer gates. No rule was activated or infant/unsupported wording pathway
+enabled (CLAIM-001 to CLAIM-004, CALC-012; R5-C1-02, R5-C1-07).
+
+**CRS9d status:** Complete, 2026-11-26, as the bounded draft-only slice.
+Verified 89 focused unit tests, 9 claim browser tests, typecheck, lint,
+draft rule validation and workspace build. Official claim results remain
+REVIEW REQUIRED (CLAIM-003, CLAIM-004, CALC-012).
 
 #### CRS10 - Plan comparative and health-claim follow-ons
 
@@ -934,6 +1078,45 @@ with review gates. Do not implement or imply support in this planning step.
 Self-substantiation and uncertain scientific/legal judgments remain
 review-only unless a separately approved future scope establishes otherwise
 (REG-CLAIM-002, REG-CLAIM-003, CLAIM-003; R5-04, R5-C1-04).
+
+**CRS10 source map (2026-11-26):** Primary-source review verified the
+comparative-claim provision as Standard 1.2.7-16, with the reference-food
+definition in -2, food-state selection in -7, vitamin/mineral restriction
+in -9, food-form statement in -11 and descriptor conditions in Schedule 4
+S4-3. A bounded comparative pathway needs the exact wording and descriptor,
+reference-food identity and suitability, comparable nutrient/property
+values and food state, evidence for both values, and the required difference
+shown with the claim. Those facts and an arithmetic comparison do not by
+themselves establish that a reference is suitable or that wording is
+permitted.
+
+For pre-approved health claims, Standard 1.2.7-18 and -20 to -27 and
+Schedule 4 S4-4 to S4-6 and Schedule 5 S5-2 to S5-7 identify the relationship,
+NPSC, food-form, population/context, accompanying-information and NIP
+dependencies. NPSC calculation is distinct from matching an eligible health
+relationship. Exact relationship/wording classification, NPSC category and
+input evidence, applicability of exceptions and context adequacy require
+review before any future implementation scope is approved. Self-substantiated
+claims under Standard 1.2.7-18(3)(b), -19 and Schedule 6 S6-2 remain
+out-of-scope and review-only.
+
+These are a source map, not a rule specification or claim approval. No code,
+rule data, claim support or status behavior changed. No descriptor-by-
+descriptor comparative mapping, health-relationship selection, NPSC input
+evidence policy or transitional analysis was completed. R5-03 remains
+blocking for the added-sugar transition; R5-04, R5-C1-04 and R5-C1-12 remain
+open. See the bounded source record and proposed follow-on sequence in
+`docs/mvp-regulatory-research.md` (REG-CLAIM-002, REG-CLAIM-003, CLAIM-003).
+
+**CRS10 status:** Complete, 2026-11-26, as planning and source mapping only.
+The comparative and health-claim paths remain review-only. Recommended
+follow-ons are separately sized: (1) small comparative-claim source research,
+starting with reduced-fat; (2) medium comparative implementation only after
+reviewer and scope approval; (3) large, relationship-scoped pre-approved
+health/NPSC source research; and (4) large, conditional implementation only
+after reviewer and scope approval. Self-substantiation has no proposed
+implementation turn. The specific boundaries and gates are recorded in the
+research document. No regulatory or public-release acceptance is implied.
 
 #### CRS11 - Claims end-to-end regression and scope gate
 
@@ -949,6 +1132,19 @@ artwork and accessibility/keyboard cases. Record commands, results, exact
 supported scope, blind spots, source currency and human/release gates. No
 universal coverage, regulatory acceptance or public-release approval is
 implied (TEST-004, PACK-005, BKP-001, TRACE-015).
+
+**CRS11 status:** Complete, 2026-11-26. The full unit suite (667 tests), all
+80 browser tests, typecheck, lint, draft rule validation and workspace build
+passed. Coverage includes fictional cake/cookie and drink journeys, saved
+and review-only claims, candidate detection, NIP/report output, incomplete
+PDFs, offline use, backup/restore, changed dependencies, missing data and
+automated accessibility/keyboard cases. The text scanner does not inspect
+images, logos or external artwork; this was documented as an explicit
+limitation, not treated as covered detection. All claim rules remain draft
+and official claim results remain REVIEW REQUIRED. No reviewer or
+public-release gate is closed by this engineering regression. Full scope,
+source currency, results and remaining gates are recorded in
+[`docs/crs11-claims-regression.md`](./crs11-claims-regression.md).
 
 ### Approved practical-workflow track
 
@@ -2333,8 +2529,8 @@ and in section 7. The drink-specific D0-D11 sequence remains paused by the
 2026-11-16 reset; it is not the next work order. Historical phase and release
 gates remain open unless explicitly superseded. The owner approved the
 UXR16-UXR23 workflow-clarity and label-content roadmap on 2026-11-19;
-UXR16-UXR23, UXS1-UXS13 and CRS1-CRS5 are complete. The guided claims roadmap
-continues with CRS6. None of these tracks closes reviewer or
+UXR16-UXR23, UXS1-UXS13 and CRS1-CRS11 are complete as engineering work.
+None of these tracks closes reviewer or
 release gates.
 
 Repository preparation (2026-11-05)
@@ -2452,16 +2648,16 @@ Guided claims roadmap (agreed direction 2026-11-23)
 - [x] CRS5: Recheck the first five draft checks.
 - [x] CRS6: Connect verified checks and NIP interactions.
 - [x] CRS7: Render selected claims on review copies.
-- [ ] CRS8a: Research no-added-sugar claims.
-- [ ] CRS9a: Implement the supported no-added-sugar slice.
-- [ ] CRS8b: Research gluten-free claims.
-- [ ] CRS9b: Implement the supported gluten-free slice.
-- [ ] CRS8c: Research fibre claims.
-- [ ] CRS9c: Implement the supported fibre slice.
-- [ ] CRS8d: Research protein claims.
-- [ ] CRS9d: Implement the supported protein slice.
-- [ ] CRS10: Plan comparative and health-claim follow-ons.
-- [ ] CRS11: Complete the claims end-to-end regression and scope gate.
+- [x] CRS8a: Research no-added-sugar claims.
+- [x] CRS9a: Implement the supported no-added-sugar slice.
+- [x] CRS8b: Research gluten-free claims.
+- [x] CRS9b: Implement the supported gluten-free slice.
+- [x] CRS8c: Research fibre claims.
+- [x] CRS9c: Implement the supported fibre slice.
+- [x] CRS8d: Research protein claims.
+- [x] CRS9d: Implement the supported protein slice.
+- [x] CRS10: Plan comparative and health-claim follow-ons.
+- [x] CRS11: Complete the claims end-to-end regression and scope gate.
 
 ## 13. Verification and definition of done
 
@@ -2853,3 +3049,54 @@ Phase 1 manual demo: complete the flow offline; restore an encrypted backup on a
   focused layout/report tests, eight label/claims browser journeys,
   typecheck, lint and PDF export coverage (CLAIM-006, INT-001, PACK-005,
   UX-007).
+- 2026-11-25: Completed CRS9a's review-only no-added-sugar slice. Reused
+  saved sugars nutrition and claim-related NIP review; composition,
+  processing, wording, applicability and transition decisions remain
+  unresolved. Verified 658 unit/property and 77 browser tests, typecheck,
+  lint, build and draft rule validation. No rules were enabled
+  (CLAIM-003, CLAIM-004, DATA-003).
+- 2026-11-25: Completed CRS8b gluten-free primary-source research. Recorded
+  the separate Free exclusions, Low boundary, declaration and NIP
+  interactions, evidence limitations and reviewer gates. No application or
+  rule data changed (CLAIM-001, TR-004, TRACE-015).
+- 2026-11-25: Completed CRS9b's review-only gluten-free slice. Reused
+  relevant saved allergen assessments and nested paths without evaluating
+  claim conditions or inferring absence. Verified 100 related unit and 27
+  browser tests, typecheck, lint and web build; no rules were enabled (CLAIM-003,
+  CLAIM-004, DATA-003).
+- 2026-11-25: Completed CRS8c fibre-claim primary-source research.
+  Reconciled the existing draft check, serving and food-state requirements,
+  cohort-specific NIP interactions and selected-basis availability gap.
+  No application or rule data changed (CLAIM-001, INT-001, CALC-012).
+- 2026-11-26: Completed CRS9c's supported review-only fibre slice. Kept the
+  rule draft-only, tested per-serving boundaries and review behavior, and
+  corrected claim-related NIP availability to follow the selected current
+  nutrition basis. Verified 54 focused unit tests, 28 claims and label
+  browser tests, typecheck, lint and workspace build. No rule data was
+  activated (CLAIM-003, CLAIM-004, CALC-012).
+- 2026-11-26: Completed CRS8d protein-claim primary-source research.
+  Recorded the ordinary and Good Source thresholds, increased-claim path,
+  infant-food condition and NIP distinctions, and the evidence/wording
+  gates. R5-C1-02 and R5-C1-07 remain open; no application or rule data
+  changed (CLAIM-001, INT-001).
+- 2026-11-26: Completed CRS9d's draft-only Good source of protein review
+  slice. Added saved-nutrition calculation, 5 g general and 10 g descriptor
+  checks, an infant-context blocker, and artwork/report coverage. Verified
+  89 focused unit tests, 9 claims browser tests, typecheck, lint, rule-data
+  validation and workspace build. Infant wording/calculation and evidence
+  gates remain open; no rules were activated (CLAIM-001 to CLAIM-004,
+  CALC-012; R5-C1-02, R5-C1-07).
+- 2026-11-26: Completed CRS10's comparative and health-claim planning.
+  Verified and recorded the comparative provision and the primary-source
+  framework for pre-approved health claims, NPSC, contexts and evidence.
+  Proposed separate, conditional research and implementation turns; kept
+  self-substantiation out of scope. No code, rules or claim support changed;
+  reviewer and scope gates remain open (REG-CLAIM-002, REG-CLAIM-003,
+  CLAIM-003; R5-04, R5-C1-04, R5-C1-12).
+- 2026-11-26: Completed CRS11's claims engineering regression gate. Passed
+  667 unit tests, 80 browser tests, typecheck, lint, rule validation, build
+  and diff check; corrected stale protein catalog assertions and an
+  ambiguous nutrient-field locator. The exact support boundary, artwork
+  blind spot, source date and open reviewer/release gates are documented in
+  `docs/crs11-claims-regression.md`. No claim rules were activated
+  (TEST-004, PACK-005, BKP-001, TRACE-015).

@@ -31,6 +31,7 @@ function usageMarker(initiallyUsed = false) {
   return {
     wasPreviouslyUsed: () => used,
     markUsed: () => { used = true; },
+    clear: () => { used = false; },
     isUsed: () => used,
   };
 }
@@ -303,6 +304,63 @@ const reviewResult = {
   applicationMode: 'CANDIDATE',
   nonCertificationStatement: 'This result assists review and does not certify legal compliance.',
 } as const;
+
+describe('workspace clearing', () => {
+  it('clears drafts, labels, version history and recovery points, then resets the usage marker', async () => {
+    const name = `food-clear-${crypto.randomUUID()}`;
+    const legacy = new Dexie(name);
+    legacy.version(1).stores({
+      ingredients: 'id, name, supplierName, kind, updatedAt, *tags',
+      formulations: 'id, name, updatedAt, *tags',
+      products: 'id, name, formulationId, updatedAt, *tags',
+      approvedVersions: 'id, &[recordType+recordId+version]',
+    });
+    await legacy.open();
+    await legacy.table('ingredients').add(ingredient);
+    legacy.close();
+
+    const marker = usageMarker();
+    const store = await openLocalFoodStore({ name, usageMarker: marker });
+    stores.push({ name, close: store.close });
+    await store.formulations.create(formulation);
+    await store.products.create(product);
+    await store.labels.create(labelDraft);
+    await store.approvedVersions.approveDraft('ingredient', ingredient.id, {
+      reviewDecisionId: 'clear-decision',
+      reviewerId: 'reviewer-1',
+      rationale: 'Workspace clearing test.',
+      results: [reviewResult],
+    });
+    expect(await store.recoveryPoints.list()).not.toHaveLength(0);
+
+    const result = await store.clearWorkspace();
+
+    expect(result.usageMarkerCleared).toBe(true);
+    expect(await store.ingredients.list()).toEqual([]);
+    expect(await store.formulations.list()).toEqual([]);
+    expect(await store.products.list()).toEqual([]);
+    expect(await store.labels.list()).toEqual([]);
+    expect(await store.approvedVersions.list('ingredient', ingredient.id)).toEqual([]);
+    expect(await store.recoveryPoints.list()).toEqual([]);
+    expect(marker.isUsed()).toBe(false);
+    const backup = JSON.parse(await store.exportBackup({ encryption: 'none' })) as {
+      payload: Record<string, unknown>;
+    };
+    expect(backup.payload).toMatchObject({
+      ingredients: [],
+      formulations: [],
+      products: [],
+      labels: [],
+      approvedVersions: [],
+      reviewDecisions: [],
+    });
+
+    store.close();
+    const reopened = await openLocalFoodStore({ name, usageMarker: marker });
+    stores.push({ name, close: reopened.close });
+    expect(reopened.workspaceWasPreviouslyUsed).toBe(false);
+  });
+});
 
 function approvedVersion(
   snapshot: IngredientRecord | FormulationRecord | ProductRecord,
@@ -1552,7 +1610,11 @@ describe('versioned workspace backups', () => {
     await previous.ingredients.create(ingredient);
     const current = await openLocalFoodStore({
       name: currentName, previousName,
-      usageMarker: { wasPreviouslyUsed: () => false, markUsed: () => { throw new Error('marker unavailable'); } },
+      usageMarker: {
+        wasPreviouslyUsed: () => false,
+        markUsed: () => { throw new Error('marker unavailable'); },
+        clear: () => {},
+      },
     });
     stores.push({ name: previousName, close: previous.close }, { name: currentName, close: current.close });
     await expect(current.copyPreviousWorkspace()).rejects.toBeInstanceOf(StorageMarkerWriteError);

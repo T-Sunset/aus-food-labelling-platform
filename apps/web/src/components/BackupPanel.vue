@@ -8,7 +8,7 @@ import {
 import AppButton from './ui/button/AppButton.vue';
 
 const props = defineProps<{ store: LocalFoodStore }>();
-const emit = defineEmits<{ restored: [] }>();
+const emit = defineEmits<{ restored: []; cleared: [] }>();
 
 const passphrase = ref('');
 const selectedFile = ref<File>();
@@ -155,6 +155,47 @@ async function restoreSelectedBackup(): Promise<void> {
     recoveryPoints.value = await props.store.recoveryPoints.list();
   } catch (error) {
     errorMessage.value = `Workspace restored, but recovery point details could not be refreshed: ${error instanceof Error ? error.message : 'unknown storage error'}`;
+  }
+}
+
+async function clearCurrentWorkspace(): Promise<void> {
+  resetMessages();
+  if (busy.value) {
+    return;
+  }
+  const confirmed = window.confirm(
+    'Permanently clear this browser’s current workspace? This deletes ingredient, formulation and product drafts; label drafts; approved versions and review decisions; and recovery-point snapshots. Unsaved edits in this session will also be discarded. Installed regulatory releases, application settings, downloaded backup files, and any separate previous-workspace copy are not removed. This cannot be undone. Continue?',
+  );
+  if (!confirmed) {
+    return;
+  }
+  busy.value = true;
+  try {
+    const result = await props.store.clearWorkspace();
+    inspection.value = undefined;
+    backupContents.value = '';
+    selectedFile.value = undefined;
+    if (fileInput.value) {
+      fileInput.value.value = '';
+    }
+
+    const warnings: string[] = [];
+    if (!result.usageMarkerCleared) {
+      warnings.push('The browser’s old-workspace warning could not be reset.');
+    }
+    try {
+      recoveryPoints.value = await props.store.recoveryPoints.list();
+    } catch (error) {
+      warnings.push(`Recovery-point details could not be refreshed: ${error instanceof Error ? error.message : 'unknown storage error'}`);
+    }
+    statusMessage.value = warnings.length === 0
+      ? 'Current workspace cleared. Downloaded backups and installed regulatory releases were not affected.'
+      : `Current workspace cleared. ${warnings.join(' ')}`;
+    emit('cleared');
+  } catch (error) {
+    errorMessage.value = error instanceof Error ? error.message : 'Could not clear the current workspace.';
+  } finally {
+    busy.value = false;
   }
 }
 
@@ -419,6 +460,36 @@ async function requestDurability(): Promise<void> {
             {{ point.records.products.length }} products captured</span>
         </li>
       </ul>
+    </section>
+
+    <section
+      class="panel backup-panel workspace-clear-panel"
+      aria-labelledby="clear-workspace-title"
+    >
+      <div class="panel-heading">
+        <div>
+          <p class="eyebrow">
+            DATA DELETION
+          </p>
+          <h2 id="clear-workspace-title">
+            Clear this workspace
+          </h2>
+        </div>
+      </div>
+      <p>
+        Remove saved drafts, label drafts, approved versions, review decisions and recovery-point
+        snapshots from this browser’s current workspace. Download a backup first if you may need
+        these records later. A separately retained previous-workspace copy and downloaded backup
+        files are not removed.
+      </p>
+      <AppButton
+        variant="destructive"
+        type="button"
+        :disabled="busy"
+        @click="clearCurrentWorkspace"
+      >
+        Clear current workspace
+      </AppButton>
     </section>
   </section>
 </template>

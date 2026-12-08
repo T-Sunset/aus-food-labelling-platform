@@ -559,7 +559,7 @@ describe('rule release validation', () => {
     expectInvalid(unreviewed, 'prescribedNameCandidateCatalog.status: must be reviewed before release activation');
   });
 
-  it('keeps the first claim set draft, source-linked and exactly as read from Schedule 4', () => {
+  it('keeps the first claim set and bounded protein slice draft and source-linked', () => {
     expect(() => validateRuleRelease(release)).not.toThrow();
     const catalog = (release as {
       claimRuleCatalog: {
@@ -571,6 +571,7 @@ describe('rule release validation', () => {
           mappingConfidence: string;
           comparison: string;
           limits: { liquid?: { value: string }; solid?: { value: string }; perServing?: { value: string } };
+          generalCondition?: { minimumPerServing: { value: string; unit: string } };
         }[];
       };
     }).claimRuleCatalog;
@@ -578,6 +579,7 @@ describe('rule release validation', () => {
     const byId = new Map(catalog.rules.map((rule) => [rule.id, rule]));
     expect([...byId.keys()].sort()).toEqual([
       'claim.good-source-dietary-fibre',
+      'claim.good-source-protein',
       'claim.low-energy',
       'claim.low-fat',
       'claim.low-sodium',
@@ -589,6 +591,10 @@ describe('rule release validation', () => {
     expect(byId.get('claim.low-sodium')?.limits).toMatchObject({ liquid: { value: '120' }, solid: { value: '120' } });
     expect(byId.get('claim.good-source-dietary-fibre')?.limits).toMatchObject({ perServing: { value: '4' } });
     expect(byId.get('claim.good-source-dietary-fibre')?.comparison).toBe('atLeast');
+    expect(byId.get('claim.good-source-protein')?.limits).toMatchObject({ perServing: { value: '10' } });
+    expect(byId.get('claim.good-source-protein')?.generalCondition).toMatchObject({
+      minimumPerServing: { value: '5', unit: 'g' },
+    });
     for (const rule of catalog.rules) {
       expect(rule.reviewStatus).toBe('draft');
     }
@@ -604,7 +610,7 @@ describe('rule release validation', () => {
     expectInvalid(edit((rule) => { rule.sourceIds = ['SRC-MISSING']; }), 'references missing source "SRC-MISSING"');
     expectInvalid(edit((rule) => { rule.sourceIds = []; }), 'must contain unique source IDs');
     expectInvalid(edit((rule) => { rule.mappingConfidence = 'Standard'; }), 'needs Provision mapping confidence');
-    expectInvalid(edit((rule) => { rule.nutrient = 'protein'; }), 'has an unsupported nutrient');
+    expectInvalid(edit((rule) => { rule.nutrient = 'vitamin'; }), 'has an unsupported nutrient');
     expectInvalid(edit((rule) => { rule.limits = { liquid: { value: '80', unit: 'g' }, solid: { value: '170', unit: 'kJ' } }; }), 'does not match the nutrient');
     expectInvalid(edit((rule) => { rule.limits = { liquid: { value: '0', unit: 'kJ' }, solid: { value: '170', unit: 'kJ' } }; }), 'must have a positive decimal string value');
     expectInvalid(edit((rule) => { rule.limits = { solid: { value: '170', unit: 'kJ' } }; }), 'limits.liquid');

@@ -165,7 +165,7 @@ async function loadIllustrativeDemo(): Promise<void> {
     await seedIllustrativeDemo(store.value);
     await refreshRecords();
     actionMessage.value =
-      'Illustrative demo data loaded locally. It contains no supplier, nutrient, allergen or regulatory evidence.';
+      'Illustrative demo data loaded locally. The butter-cookie example uses invented ingredient, nutrient and allergen values, not supplier evidence or a compliance assessment.';
   } catch (error) {
     actionError.value = explainError(error);
   }
@@ -206,6 +206,29 @@ async function copyPreviousWorkspace(): Promise<void> {
     actionError.value = explainError(error);
   } finally {
     copyingPreviousWorkspace.value = false;
+  }
+}
+
+async function refreshWorkspaceAfterClear(): Promise<void> {
+  if (store.value === undefined) {
+    return;
+  }
+  ingredientEditor.value = undefined;
+  formulationEditor.value = undefined;
+  productEditor.value = undefined;
+  createdProductId.value = undefined;
+  productEditorDirty.value = false;
+  labelProductId.value = undefined;
+  productReviewRequest.value = 0;
+  labelsOpened.value = false;
+  expandedFormulationId.value = undefined;
+  try {
+    store.value.close();
+    store.value = await openLocalFoodStore();
+    previousWorkspaceAvailable.value = store.value.previousWorkspaceAvailable;
+    await refreshRecords();
+  } catch (error) {
+    loadError.value = explainError(error);
   }
 }
 
@@ -604,8 +627,9 @@ async function deleteRecord(record: WorkspaceDraftRecord): Promise<void> {
                   Explore with illustrative sample data
                 </h2>
                 <p>
-                  Adds two fictional ingredients, one formulation and one product draft. It adds no
-                  supplier, nutrient, allergen or regulatory evidence and is not a compliance fixture.
+                  Adds an incomplete starter example plus a fictional butter-cookie recipe, product and
+                  saved label. The cookie's ingredient, nutrient and allergen values are invented for
+                  workflow testing; they are not supplier evidence or a compliance fixture.
                 </p>
               </div>
               <AppButton
@@ -932,6 +956,7 @@ async function deleteRecord(record: WorkspaceDraftRecord): Promise<void> {
             <BackupPanel
               :store="store"
               @restored="refreshRecords"
+              @cleared="refreshWorkspaceAfterClear"
             />
           </section>
 

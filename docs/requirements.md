@@ -165,7 +165,7 @@ The regulatory-data process shall monitor at least:
 - Plain English allergen labelling: mandatory format commenced 25 February 2024; the post-transition sale period for pre-25 February 2024 labelled stock ended 25 February 2026. A product created on this research date must use the current format.
 - Energy labelling for alcoholic beverages: Amendment 241 commenced 13 August 2025 with a transition to 13 August 2028, subject to the instrument's stock rules.
 - Caffeine review: Amendment 250 commenced 9 June 2026 with a transition to 9 June 2028.
-- P1063 added-sugar claim changes: the current legal text and transition/post-transition provisions must be read together; the relevant transition dates include 29 October 2028 and post-transition rules to 30 October 2030.
+- P1063 added-sugar claim changes: read the operative transition text with the prior recorded 29 October 2028 / 30 October 2030 dates. The CRS8a re-check found that P1063 clause 4(4)(b)'s reference to P1062's 13 December 2023 commencement appears to produce a different transition end. R5-03 is blocking; do not encode transition dates until the discrepancy and endpoint treatment are reviewed (see [CRS8a research](./mvp-regulatory-research.md#crs8a-primary-source-re-check-2026-11-25)).
 - Infant formula consequential amendments: Amendment 231 has a transition from 13 September 2024 to 13 September 2029.
 - Future Gazette Amendments 251 onward, including Amendment 253 published 29 October 2026, must be assessed before the next release.
 

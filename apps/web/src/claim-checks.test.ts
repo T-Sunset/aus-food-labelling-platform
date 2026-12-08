@@ -9,6 +9,8 @@ import { claimRules } from './rule-data';
 import { finishedNutritionSnapshot } from './finished-nutrition';
 import { makeLabelDraft } from './label-draft';
 import { makeConsultantNotes } from './consultant-notes';
+import { makeLabelLayout } from './label-layout';
+import { initialLabelLayout } from './label-settings';
 
 const stamp = '2026-11-10T00:00:00.000Z';
 const draft = emptyIngredientDraft();
@@ -49,9 +51,10 @@ function check(
   formulation: FormulationRecord = recipe,
   claim: LabelClaim = sugars,
 ) {
-  return buildClaimChecks(candidate, true, [claim], makeNipDraft(candidate, [formulation], [food]))[0]!;
+  const label = makeLabelDraft(candidate, [formulation], [food]);
+  return buildClaimChecks(candidate, true, [claim], label.nutrition, label)[0]!;
 }
-function withNutrient(id: 'sugars' | 'fat' | 'sodium' | 'dietaryFibre', value: string): IngredientRecord {
+function withNutrient(id: 'sugars' | 'fat' | 'sodium' | 'dietaryFibre' | 'protein', value: string): IngredientRecord {
   const existing = ingredient.nutrientProfile!.values[id]!;
   return { ...ingredient, nutrientProfile: { ...ingredient.nutrientProfile!, values: {
     ...ingredient.nutrientProfile!.values, [id]: { ...existing, value },
@@ -71,6 +74,248 @@ describe('claim checks from saved nutrition', () => {
     const amountTrace = above.official.inputs.find((entry) => entry.name === 'Amount per 100 mL or 100 g');
     expect(amountTrace).toMatchObject({ value: '5.0001', sourceId: 'saved Product nutrition', sourcePath: ['product', 'recipe'] });
     expect(above.official.inputs.some((entry) => entry.name.includes('ingredient nutrition') && entry.sourcePath.includes('ingredient'))).toBe(true);
+  });
+
+  describe('no-added-sugar review', () => {
+    const noAdded: LabelClaim = {
+      id: 'no-added', text: 'No added sugar', classification: 'nutrition_content', classificationConfirmed: true,
+    };
+
+    it('uses saved nutrition without assessing thresholds or dates and keeps every condition review-only', () => {
+      for (const date of ['2024-10-28', '2027-12-13', '2028-10-29', '2030-10-30']) {
+        for (const value of ['0', '10', '10.0001']) {
+          const result = check({ ...product, createdAt: `${date}T00:00:00.000Z` }, withNutrient('sugars', value), recipe, noAdded);
+          expect(result.nutrition?.amount?.value).toBe(value);
+          expect(result.official.status).toBe('REVIEW REQUIRED');
+          expect(result.official.value?.outcome).toBe('review');
+          expect(result.official.value?.checklist.every((item) => item.status === 'REVIEW')).toBe(true);
+          expect(result.preview?.eligible).toBe(false);
+          expect(result.nipInteraction?.requiredRows.map((row) => row.id)).toEqual(['sugars', 'dietaryFibre']);
+        }
+      }
+      const liquid = { ...product, packDetails: { ...product.packDetails!, nutritionFoodForm: 'liquid' as const,
+        nutritionDensity: { gramsPerMillilitre: '1', evidenceReference: '', sourceDate: '' } },
+      claimFacts: { ...product.claimFacts!, foodForm: 'liquid' as const } };
+      for (const value of ['7.5', '7.5001']) {
+        const result = check(liquid, withNutrient('sugars', value), recipe, noAdded);
+        expect(result.nutrition?.amount?.value).toBe(value);
+        expect(result.official.status).toBe('REVIEW REQUIRED');
+      }
+    });
+
+    describe('gluten-free review', () => {
+      const glutenFree: LabelClaim = {
+        id: 'gluten-free', text: 'Gluten free', classification: 'nutrition_content', classificationConfirmed: true,
+      };
+      const foodWithAllergens = (id: string, name: string, knownAllergens: string[]): IngredientRecord => {
+        const current = emptyIngredientDraft();
+        Object.assign(current, { name, kind: 'atomic', knownAllergens, allergensConfirmed: true });
+        if (knownAllergens.includes('wheat')) current.wheatGlutenStatus = 'present';
+        return buildIngredientRecord(current, undefined, (prefix) => prefix === 'ingredient' ? id : `${id}-${prefix}`, stamp);
+      };
+      const run = (candidate: ProductRecord, formulations: FormulationRecord[], foods: IngredientRecord[]) => {
+        const label = makeLabelDraft(candidate, formulations, foods, [], undefined, false, [glutenFree]);
+        return { label, result: buildClaimChecks(candidate, true, [glutenFree], label.nutrition, label)[0]! };
+      };
+
+      it('reuses recorded cereal assessments without concluding that the claim is eligible or ineligible', () => {
+        for (const allergen of ['wheat', 'oats', 'barley', 'rye']) {
+          const food = foodWithAllergens(ingredient.id, 'Recorded ingredient', [allergen]);
+          const { result } = run(product, [recipe], [food]);
+          expect(result.official.status).toBe('REVIEW REQUIRED');
+          expect(result.official.value?.outcome).toBe('review');
+          expect(result.official.value?.checklist.every((item) => item.status === 'REVIEW')).toBe(true);
+          expect(result.preview?.eligible).toBe(false);
+          expect(result.official.value?.checklist.find((item) => item.id === 'gluten-free-composition')?.detail)
+            .toContain(`Recorded ingredient: ${allergen} present`);
+          expect(result.official.inputs).toContainEqual(expect.objectContaining({
+            name: `Recorded ${allergen} allergen assessment (ingredient)`, value: 'present',
+            sourcePath: ['recipe', 'line', 'ingredient'],
+          }));
+          expect(result.nipInteraction).toBeUndefined();
+        }
+        const { result } = run(product, [recipe], [foodWithAllergens(ingredient.id, 'No listed allergen', [])]);
+        expect(result.official.value?.checklist.find((item) => item.id === 'gluten-free-composition')?.detail)
+          .toContain('not proof of finished-food gluten status');
+        expect(result.official.status).toBe('REVIEW REQUIRED');
+      });
+
+      it('retains nested positive, contradictory and incomplete evidence with their paths', () => {
+        const mix = { ...foodWithAllergens('mix', 'Premix', []), kind: 'compound' as const, compoundFormulationId: 'inside' };
+        const oats = foodWithAllergens('oats', 'Oat ingredient', ['oats']);
+        const inside: FormulationRecord = { ...recipe, id: 'inside', name: 'Inside', lines: [],
+          incompleteRecipeLines: { unquantifiedLines: [{ id: 'inner', kind: 'ingredient', ingredientId: oats.id }], lineOrder: ['inner'] } };
+        const outer: FormulationRecord = { ...recipe,
+          lines: [{ id: 'outer', kind: 'ingredient', ingredientId: mix.id, quantity: { value: '100', unit: 'g' } }] };
+        const { result } = run(product, [outer, inside], [mix, oats]);
+        const composition = result.official.value?.checklist.find((item) => item.id === 'gluten-free-composition');
+        expect(composition?.detail).toContain('Premix: oats absent');
+        expect(composition?.detail).toContain('Oat ingredient: oats present');
+        expect(composition?.detail).toContain('Missing or conflicting composition needs review');
+        expect(result.official.inputs).toContainEqual(expect.objectContaining({
+          name: 'Recorded oats allergen assessment (ingredient)', value: 'present',
+          sourcePath: ['recipe', 'outer', 'mix', 'inside', 'inner', 'oats'],
+        }));
+        expect(result.official.status).toBe('REVIEW REQUIRED');
+
+        const source = oats.allergenEvidence![0]!;
+        const conflicting: IngredientRecord = { ...oats, allergenEvidence: [
+          { ...source, assessments: { oats: 'conflict' } },
+        ], allergensConfirmed: false };
+        const conflictResult = run(product, [outer, inside], [mix, conflicting]).result;
+        expect(conflictResult.official.value?.checklist.find((item) => item.id === 'gluten-free-composition')?.detail)
+          .toContain('Oat ingredient: oats conflict');
+        expect(conflictResult.official.status).toBe('REVIEW REQUIRED');
+        const unknown = { ...conflicting, allergenEvidence: [{ ...source, assessments: { oats: 'unknown' as const } }] };
+        const unknownResult = run(product, [outer, inside], [mix, unknown]).result;
+        expect(unknownResult.official.value?.checklist.find((item) => item.id === 'gluten-free-composition')?.detail)
+          .toContain('Oat ingredient: oats unknown');
+        expect(unknownResult.official.status).toBe('REVIEW REQUIRED');
+        const missingResult = run(product, [outer], [mix]).result;
+        expect(missingResult.official.value?.checklist.find((item) => item.id === 'gluten-free-composition')?.detail)
+          .toContain('Missing or conflicting composition needs review');
+        expect(missingResult.official.status).toBe('REVIEW REQUIRED');
+      });
+
+      it('limits the checklist to confirmed matching wording and does not decide product applicability', () => {
+        for (const text of [' Gluten-free ', 'FREE FROM GLUTEN', 'Free-from-gluten']) {
+          const result = check(product, ingredient, recipe, { ...glutenFree, text });
+          expect(result.official.value?.checklist.some((item) => item.id === 'gluten-free-testing')).toBe(true);
+          expect(result.preview?.eligible).toBe(false);
+        }
+        for (const claim of [
+          { ...glutenFree, text: 'Low gluten' },
+          { ...glutenFree, text: 'Gluten free and dairy free' },
+          { ...glutenFree, classificationConfirmed: false },
+          { ...glutenFree, classification: 'health' as const },
+          { ...glutenFree, supportedClaimId: 'claim.low-sugars' },
+          { ...glutenFree, supportedClaimId: 'unknown-rule' },
+        ]) {
+          expect(check(product, ingredient, recipe, claim).official.value?.checklist
+            .some((item) => item.id === 'gluten-free-testing')).toBe(false);
+        }
+        for (const prohibitedContexts of [
+          { infantFormulaProduct: true, kava: false, alcoholAbove1_15Percent: false },
+          { infantFormulaProduct: false, kava: true, alcoholAbove1_15Percent: false },
+          { infantFormulaProduct: false, kava: false, alcoholAbove1_15Percent: true },
+          {},
+        ]) {
+          const candidate = { ...product, claimFacts: { ...product.claimFacts!, prohibitedContexts } };
+          const result = check(candidate, ingredient, recipe, glutenFree);
+          expect(result.official.status).toBe('REVIEW REQUIRED');
+          expect(result.official.value?.checklist.every((item) => item.status === 'REVIEW')).toBe(true);
+        }
+        const prepared = { ...product, consumerDirections: 'present' as const,
+          preparation: { enabled: true, kind: 'withFood' as const, directions: 'Serve with milk' } };
+        expect(check(prepared, ingredient, recipe, glutenFree).official.value?.checklist
+          .find((item) => item.id === 'gluten-free-applicability')?.status).toBe('REVIEW');
+      });
+
+      it('keeps artwork, report and the original saved claim consistent', () => {
+        const food = foodWithAllergens(ingredient.id, 'Recorded wheat', ['wheat']);
+        const original = JSON.stringify(glutenFree);
+        const { label, result } = run(product, [recipe], [food]);
+        const layout = makeLabelLayout(label, initialLabelLayout, undefined, [{
+          text: glutenFree.text, reviewMessage: `${result.official.status}: ${result.official.explanation}`,
+        }]);
+        const notes = makeConsultantNotes(product, [recipe], [food], label, {
+          name: 'Test label', saved: false, unsaved: true, dependenciesChanged: false,
+          savedLabelChanged: false, unsavedProductChanges: false, claims: [glutenFree], preview: { layout, settings: initialLabelLayout },
+        }).flatMap((section) => section.lines).join('\n');
+        expect(layout.svg).toContain('Gluten free');
+        expect(layout.svg).toContain('REVIEW REQUIRED');
+        expect(notes).toContain('Recorded wheat: wheat present');
+        expect(notes).toContain('recipe > line > ingredient');
+        expect(notes).toContain('Finished-food gluten evidence: REVIEW');
+        expect(JSON.stringify(glutenFree)).toBe(original);
+      });
+    });
+
+    it('does not infer ingredient absence or presence, even in nested or incomplete recipes', () => {
+      const nested: FormulationRecord = { ...recipe, id: 'nested', name: 'Premix',
+        lines: [{ ...recipe.lines[0]!, id: 'inner' }] };
+      const outer: FormulationRecord = { ...recipe,
+        lines: [{ id: 'outer', kind: 'formulation', formulationId: nested.id, quantity: { value: '100', unit: 'g' } }] };
+      for (const name of ['Honey', 'Flour']) {
+        const food = { ...ingredient, name };
+        const candidate = { ...product, packDetails: { ...product.packDetails!,
+          nutritionRecipeSignature: nutritionRecipeSignature(outer.id, [outer, nested], [food]) } };
+        const label = makeLabelDraft(candidate, [outer, nested], [food]);
+        const result = buildClaimChecks(candidate, false, [noAdded], label.nutrition, label)[0]!;
+        expect(result.official.status).toBe('REVIEW REQUIRED');
+        expect(result.official.value?.checklist.find((item) => item.id === 'no-added-composition')?.status).toBe('REVIEW');
+        expect(result.official.inputs.some((input) => input.sourcePath.includes('nested'))).toBe(true);
+      }
+      const incomplete: FormulationRecord = { ...nested, lines: [], incompleteRecipeLines: {
+        unquantifiedLines: [{ id: 'inner', kind: 'ingredient', ingredientId: ingredient.id }], lineOrder: ['inner'],
+      } };
+      const incompleteLabel = makeLabelDraft(product, [outer, incomplete], [ingredient]);
+      const incompleteResult = buildClaimChecks(product, false, [noAdded], incompleteLabel.nutrition, incompleteLabel)[0]!;
+      expect(incompleteResult.official.status).toBe('REVIEW REQUIRED');
+      expect(incompleteResult.nutrition?.amount).toBeUndefined();
+      expect(incompleteResult.official.value?.checklist.find((item) => item.id === 'no-added-composition')?.status).toBe('REVIEW');
+      const missingValues = { ...ingredient.nutrientProfile!.values };
+      delete missingValues.sugars;
+      const result = check(product, { ...ingredient, nutrientProfile: { ...ingredient.nutrientProfile!, values: missingValues } }, recipe, noAdded);
+      expect(result.nutrition?.amount).toBeUndefined();
+      expect(result.guidance.some((item) => item.id === 'nutrition')).toBe(true);
+      expect(result.official.value?.checklist.find((item) => item.id === 'no-added-composition')?.detail)
+        .toContain('Missing composition does not establish absence');
+    });
+
+    it('withholds unavailable nutrition and does not decide applicability', () => {
+      const liquid = { ...product, packDetails: { ...product.packDetails!, nutritionFoodForm: 'liquid' as const },
+        claimFacts: { ...product.claimFacts!, foodForm: 'liquid' as const } };
+      for (const candidate of [
+        liquid,
+        { ...product, claimFacts: { ...product.claimFacts!, foodForm: 'liquid' as const } },
+        { ...product, consumerDirections: 'present' as const,
+          preparation: { enabled: true, kind: 'withFood' as const, directions: 'Serve with milk' } },
+      ]) {
+        const result = check(candidate, ingredient, recipe, noAdded);
+        expect(result.nutrition?.amount).toBeUndefined();
+        expect(result.official.status).toBe('REVIEW REQUIRED');
+      }
+      const prohibited = check({ ...product, claimFacts: { ...product.claimFacts!,
+        prohibitedContexts: { infantFormulaProduct: true, kava: false, alcoholAbove1_15Percent: false } } },
+      ingredient, recipe, noAdded);
+      expect(prohibited.official.value?.checklist.every((item) => item.status === 'REVIEW')).toBe(true);
+      expect(prohibited.official.status).toBe('REVIEW REQUIRED');
+    });
+
+    it('only adds the review checklist for the exact confirmed wording without a different rule', () => {
+      expect(check(product, ingredient, recipe, { ...noAdded, text: ' NO-ADDED SUGARS ' }).nutrition?.amount?.value).toBe('5');
+      for (const claim of [
+        { ...noAdded, text: 'Unsweetened' },
+        { ...noAdded, text: 'No added sugar or sweeteners' },
+        { ...noAdded, classificationConfirmed: false },
+        { ...noAdded, classification: 'health' as const },
+        { ...noAdded, supportedClaimId: 'claim.low-sugars' },
+        { ...noAdded, supportedClaimId: 'unknown-rule' },
+      ]) {
+        expect(check(product, ingredient, recipe, claim).official.value?.checklist
+          .some((item) => item.id === 'no-added-composition')).toBe(false);
+      }
+    });
+
+    it('keeps the artwork and report consistent without changing the saved claim', () => {
+      const original = JSON.stringify(noAdded);
+      const label = makeLabelDraft(product, [recipe], [ingredient], [], undefined, false, [noAdded]);
+      const result = buildClaimChecks(product, false, [noAdded], label.nutrition, label)[0]!;
+      const layout = makeLabelLayout(label, initialLabelLayout, undefined, [{
+        text: noAdded.text, reviewMessage: `${result.official.status}: ${result.official.explanation}`,
+      }]);
+      const notes = makeConsultantNotes(product, [recipe], [ingredient], label, {
+        name: 'Test label', saved: false, unsaved: true, dependenciesChanged: false,
+        savedLabelChanged: false, unsavedProductChanges: false, claims: [noAdded], preview: { layout, settings: initialLabelLayout },
+      }).flatMap((section) => section.lines).join('\n');
+      expect(layout.svg).toContain('No added sugar');
+      expect(layout.svg).toContain('REVIEW REQUIRED');
+      expect(notes).toContain('Added ingredients and nested composition: REVIEW');
+      expect(notes).toContain('Transition dates remain unresolved');
+      expect(notes).toContain(result.nutrition!.explanation);
+      expect(JSON.stringify(noAdded)).toBe(original);
+    });
   });
 
   it('uses final-food density for liquid thresholds and never falls back to the manual value', () => {
@@ -152,6 +397,80 @@ describe('claim checks from saved nutrition', () => {
     expect(result.preview).toMatchObject({ eligible: true, illustrativeStatus: 'PASS' });
   });
 
+  it('derives the Good source of protein per-serving threshold and keeps the general condition separate', () => {
+    const proteinClaim: LabelClaim = {
+      ...sugars, text: 'Good source of protein', supportedClaimId: 'claim.good-source-protein',
+    };
+    const ordinary = { ...product, builderProductType: 'other' as const };
+    const belowGeneral = check(ordinary, withNutrient('protein', '9.998'), recipe, proteinClaim);
+    expect(belowGeneral.nutrition?.amount).toEqual({ value: '4.999', unit: 'g' });
+    expect(belowGeneral.preview).toMatchObject({ eligible: true, illustrativeStatus: 'FAIL' });
+    expect(belowGeneral.preview?.trace?.value?.checklist.find((item) => item.id === 'general-condition')?.status).toBe('NOT_MET');
+
+    const atGeneral = check(ordinary, withNutrient('protein', '10'), recipe, proteinClaim);
+    expect(atGeneral.nutrition?.amount).toEqual({ value: '5', unit: 'g' });
+    expect(atGeneral.preview?.trace?.value?.checklist.find((item) => item.id === 'general-condition')?.status).toBe('MET');
+    expect(atGeneral.preview?.trace?.value?.checklist.find((item) => item.id === 'threshold')?.status).toBe('NOT_MET');
+
+    const belowDescriptor = check(ordinary, withNutrient('protein', '19.998'), recipe, proteinClaim);
+    expect(belowDescriptor.nutrition?.amount).toEqual({ value: '9.999', unit: 'g' });
+    expect(belowDescriptor.preview).toMatchObject({ eligible: true, illustrativeStatus: 'FAIL' });
+    const atDescriptor = check(ordinary, withNutrient('protein', '20'), recipe, proteinClaim);
+    expect(atDescriptor.nutrition?.amount).toEqual({ value: '10', unit: 'g' });
+    expect(atDescriptor.preview).toMatchObject({ eligible: true, illustrativeStatus: 'PASS' });
+    expect(atDescriptor.official.status).toBe('REVIEW REQUIRED');
+    expect(atDescriptor.nipInteraction?.requiredRows).toEqual([
+      { id: 'protein', label: 'Protein', available: true },
+    ]);
+    const unmatchedWording = check(ordinary, ingredient, recipe, { ...proteinClaim, text: 'Source of protein' });
+    expect(unmatchedWording.official.value?.checklist.find((item) => item.id === 'wording')?.status).toBe('REVIEW');
+    expect(unmatchedWording.preview?.eligible).toBe(false);
+  });
+
+  it('keeps protein review-only with missing values, serving data or infant-specific context', () => {
+    const proteinClaim: LabelClaim = {
+      ...sugars, text: 'Good source of protein', supportedClaimId: 'claim.good-source-protein',
+    };
+    const ordinary = { ...product, builderProductType: 'other' as const };
+    const values = { ...ingredient.nutrientProfile!.values };
+    delete values.protein;
+    const missing = check(ordinary, { ...ingredient, nutrientProfile: { ...ingredient.nutrientProfile!, values } }, recipe, proteinClaim);
+    expect(missing.nutrition?.amount).toBeUndefined();
+    expect(missing.official.status).toBe('REVIEW REQUIRED');
+    expect(missing.official.value?.reasons).toContain('AMOUNT_MISSING');
+    expect(missing.preview?.eligible).toBe(false);
+    expect(missing.nipInteraction?.requiredRows[0]?.available).toBe(false);
+
+    const noServing = { ...ordinary, packDetails: { ...ordinary.packDetails!, servingSize: '' } };
+    expect(check(noServing, ingredient, recipe, proteinClaim).nutrition?.amount).toBeUndefined();
+    expect(check({ ...ordinary, claimFacts: { ...ordinary.claimFacts!, servingConfirmed: false } }, ingredient, recipe, proteinClaim)
+      .preview?.eligible).toBe(false);
+
+    const infant = check({ ...ordinary, builderProductType: 'infantFood' }, ingredient, recipe, proteinClaim);
+    const infantCondition = infant.official.value?.checklist.find((item) => item.id === 'infant-protein-condition');
+    expect(infant.official.status).toBe('REVIEW REQUIRED');
+    expect(infantCondition?.status).toBe('REVIEW');
+    expect(infantCondition?.detail).toContain('12% average-energy condition');
+    expect(infantCondition?.detail).toContain('greater-than-3 g/100 kJ warning');
+    expect(infant.official.value?.reasons).toContain('PROTEIN_INFANT_CONTEXT_UNRESOLVED');
+    expect(infant.preview?.eligible).toBe(false);
+
+    const untyped = check(product, ingredient, recipe, proteinClaim);
+    expect(untyped.official.value?.checklist.find((item) => item.id === 'protein-product-type')?.status).toBe('REVIEW');
+    expect(untyped.preview?.eligible).toBe(false);
+
+    for (const prohibitedContexts of [
+      { infantFormulaProduct: true, kava: false, alcoholAbove1_15Percent: false },
+      { infantFormulaProduct: false, kava: true, alcoholAbove1_15Percent: false },
+      { infantFormulaProduct: false, kava: false, alcoholAbove1_15Percent: true },
+    ]) {
+      const prohibited = check({ ...ordinary, claimFacts: { ...ordinary.claimFacts!, prohibitedContexts } },
+        ingredient, recipe, proteinClaim);
+      expect(prohibited.official.value?.reasons).toContain('PROHIBITED_CONTEXT');
+      expect(prohibited.preview?.eligible).toBe(false);
+    }
+  });
+
   it.each([
     ['claim.low-energy', 'Low energy', ['energy']],
     ['claim.low-fat', 'Low fat', ['fat']],
@@ -188,11 +507,56 @@ describe('claim checks from saved nutrition', () => {
     const claim = { ...sugars, text: 'Good source of dietary fibre', supportedClaimId: 'claim.good-source-dietary-fibre' };
     expect(check(product, withNutrient('dietaryFibre', '7.999'), recipe, claim).preview)
       .toMatchObject({ eligible: true, illustrativeStatus: 'FAIL' });
+    const atFour = check(product, withNutrient('dietaryFibre', '8'), recipe, claim);
+    expect(atFour.nutrition?.amount).toEqual({ value: '4', unit: 'g' });
+    expect(atFour.preview).toMatchObject({ eligible: true, illustrativeStatus: 'PASS' });
+    expect(atFour.official.status).toBe('REVIEW REQUIRED');
+    expect(atFour.official.value?.checklist.find((item) => item.id === 'rule-approved')?.status).toBe('REVIEW');
+    const atGeneralOnly = check(product, withNutrient('dietaryFibre', '4'), recipe, claim);
+    expect(atGeneralOnly.nutrition?.amount).toEqual({ value: '2', unit: 'g' });
+    expect(atGeneralOnly.preview).toMatchObject({ eligible: true, illustrativeStatus: 'FAIL' });
+    expect(atGeneralOnly.preview?.trace?.value?.checklist.find((item) => item.id === 'general-condition')?.status).toBe('MET');
+    expect(atGeneralOnly.official.status).toBe('REVIEW REQUIRED');
+    const justBelow = check(product, withNutrient('dietaryFibre', '7.998'), recipe, claim);
+    expect(justBelow.nutrition?.amount).toEqual({ value: '3.999', unit: 'g' });
+    expect(justBelow.preview).toMatchObject({ eligible: true, illustrativeStatus: 'FAIL' });
     expect(check({ ...product, packDetails: { ...product.packDetails!, servingSize: '' } }, ingredient, recipe, claim).nutrition?.amount).toBeUndefined();
     const values = { ...ingredient.nutrientProfile!.values };
     delete values.dietaryFibre;
     expect(check(product, { ...ingredient, nutrientProfile: { ...ingredient.nutrientProfile!, values } }, recipe, claim).nutrition?.amount).toBeUndefined();
-    expect(check({ ...product, claimFacts: { ...product.claimFacts!, servingConfirmed: false } }, ingredient, recipe, claim).preview?.eligible).toBe(false);
+    const unconfirmedServing = check({ ...product, claimFacts: { ...product.claimFacts!, servingConfirmed: false } }, ingredient, recipe, claim);
+    expect(unconfirmedServing.preview?.eligible).toBe(false);
+    expect(unconfirmedServing.official.value?.reasons).toContain('SERVING_NOT_CONFIRMED');
+    for (const candidate of [
+      { ...product, foodState: 'asReconstituted' as const },
+      { ...product, preparation: { enabled: true, kind: 'reconstituted' as const, directions: 'Mix with water' } },
+      { ...product, draining: { enabled: true, directions: 'Drain before serving', servingGrams: '50',
+        sourceType: 'supplier' as const, sourceReference: 'Test source', sourceDate: stamp, values: {} } },
+    ]) {
+      expect(check(candidate, ingredient, recipe, claim).nutrition?.amount).toBeUndefined();
+    }
+  });
+
+  it('does not map unreviewed fibre wording or bypass prohibited contexts', () => {
+    const sourceWording: LabelClaim = {
+      ...sugars, text: 'Source of dietary fibre', supportedClaimId: undefined,
+    };
+    const unmatched = check(product, ingredient, recipe, sourceWording);
+    expect(unmatched.official.status).toBe('REVIEW REQUIRED');
+    expect(unmatched.nutrition).toBeUndefined();
+    expect(unmatched.guidance.some((item) => item.id === 'rule-selection')).toBe(true);
+
+    const goodSource = { ...sugars, text: 'Good source of dietary fibre', supportedClaimId: 'claim.good-source-dietary-fibre' };
+    for (const prohibitedContexts of [
+      { infantFormulaProduct: true, kava: false, alcoholAbove1_15Percent: false },
+      { infantFormulaProduct: false, kava: true, alcoholAbove1_15Percent: false },
+      { infantFormulaProduct: false, kava: false, alcoholAbove1_15Percent: true },
+    ]) {
+      const result = check({ ...product, claimFacts: { ...product.claimFacts!, prohibitedContexts } }, ingredient, recipe, goodSource);
+      expect(result.official.status).toBe('REVIEW REQUIRED');
+      expect(result.official.value?.reasons).toContain('PROHIBITED_CONTEXT');
+      expect(result.preview?.eligible).toBe(false);
+    }
   });
 
   it('converts liquid servings using density and rejects conflicting fibre bases', () => {
@@ -230,8 +594,10 @@ describe('claim checks from saved nutrition', () => {
     const foods = [ingredient, other];
     const mixedProduct = { ...product, packDetails: { ...product.packDetails!,
       nutritionRecipeSignature: nutritionRecipeSignature(recipe.id, [mixed], foods) } };
-    const evaluate = (candidate: ProductRecord, formulation: FormulationRecord) =>
-      buildClaimChecks(candidate, true, [sugars], makeNipDraft(candidate, [formulation], foods))[0]!;
+    const evaluate = (candidate: ProductRecord, formulation: FormulationRecord) => {
+      const label = makeLabelDraft(candidate, [formulation], foods);
+      return buildClaimChecks(candidate, true, [sugars], label.nutrition, label)[0]!;
+    };
     expect(evaluate(mixedProduct, mixed).nutrition?.amount?.value).toBe('2.5');
     const changed: FormulationRecord = { ...mixed, lines: [
       { ...mixed.lines[0]!, quantity: { value: '75', unit: 'g' } },
@@ -287,7 +653,17 @@ describe('claim checks from saved nutrition', () => {
     expect(check(finishedProduct, ingredient, finished).nutrition?.amount?.value).toBe('5.001');
     expect(check(finishedProduct, ingredient, finished).official.inputs.some((entry) => entry.sourceId === 'finished test')).toBe(true);
     expect(check(finishedProduct, ingredient, finished, fibre).nutrition?.amount?.value).toBe('4');
+    expect(check(finishedProduct, ingredient, finished, fibre).nipInteraction?.requiredRows[0]?.available).toBe(true);
     expect(check(finishedProduct, { ...ingredient, name: 'Changed' }, finished).nutrition?.amount).toBeUndefined();
+    expect(check(finishedProduct, { ...ingredient, name: 'Changed' }, finished, fibre).nipInteraction?.requiredRows[0]?.available).toBe(false);
+    const finishedWithoutFibre: FormulationRecord = { ...finished, finishedNutrition: {
+      ...finished.finishedNutrition!, nutrientProfile: { ingredientId: recipe.id, values: {
+        sugars: { ...evidence, value: '5001', unit: 'mg/100g' },
+      } },
+    } };
+    const unavailableFinished = check(finishedProduct, ingredient, finishedWithoutFibre, fibre);
+    expect(unavailableFinished.nutrition?.amount).toBeUndefined();
+    expect(unavailableFinished.nipInteraction?.requiredRows[0]?.available).toBe(false);
 
     const initialRetention: FormulationRecord = { ...recipe,
       processMassProfile: { changes: [{ id: 'loss', kind: 'loss', mass: { value: '20', unit: 'g' } }], declaredFinalMass: { value: '80', unit: 'g' } },
@@ -303,14 +679,44 @@ describe('claim checks from saved nutrition', () => {
     expect(check(retainedProduct, ingredient, retained).nutrition?.amount?.value).toBe('5');
     const retainedFibre = check(retainedProduct, ingredient, retained, fibre);
     expect(retainedFibre.nutrition?.amount?.value).toBe('4');
+    expect(retainedFibre.nipInteraction?.requiredRows[0]?.available).toBe(true);
     expect(retainedFibre.official.inputs.some((entry) => entry.sourceId === 'retention test' && entry.value === '80')).toBe(true);
+    const retentionWithoutFibre: FormulationRecord = { ...retained,
+      nutrientRetention: { ...retained.nutrientRetention!, factors: {
+        sugars: { percentage: '80', sourceId: 'retention test', sourceDate: '' },
+      } },
+    };
+    const unavailableRetention = check(retainedProduct, ingredient, retentionWithoutFibre, fibre);
+    expect(unavailableRetention.nutrition?.amount).toBeUndefined();
+    expect(unavailableRetention.nipInteraction?.requiredRows[0]?.available).toBe(false);
+  });
+
+  it('keeps the fibre amount consistent across the review artwork and consultant report', () => {
+    const fibre = { ...sugars, text: 'Good source of dietary fibre', supportedClaimId: 'claim.good-source-dietary-fibre' };
+    const label = makeLabelDraft(product, [recipe], [ingredient], [], undefined, false, [fibre]);
+    const result = buildClaimChecks(product, false, [fibre], label.nutrition, label)[0]!;
+    const layout = makeLabelLayout(label, initialLabelLayout, undefined, [{
+      text: fibre.text, reviewMessage: `${result.official.status}: ${result.official.explanation}`,
+    }]);
+    const notes = makeConsultantNotes(product, [recipe], [ingredient], label, {
+      name: 'Fibre label', saved: false, unsaved: true, dependenciesChanged: false,
+      savedLabelChanged: false, unsavedProductChanges: false, claims: [fibre], preview: { layout, settings: initialLabelLayout },
+    }).flatMap((section) => section.lines).join('\n');
+    expect(result.nutrition?.explanation).toContain('dietaryFibre: 4 g per serving');
+    expect(result.nipInteraction?.requiredRows[0]).toMatchObject({ id: 'dietaryFibre', available: true });
+    expect(result.official.status).toBe('REVIEW REQUIRED');
+    expect(layout.svg).toContain('Good source of dietary fibre');
+    expect(layout.svg).toContain('REVIEW REQUIRED');
+    expect(notes).toContain('dietaryFibre: 4 g per serving');
+    expect(notes).toContain('Dietary fibre (data available)');
+    expect(notes).toContain('Good source of dietary fibre');
   });
 
   it('uses the same derived amount and ingredient trace in consultant notes', () => {
     const food = withNutrient('sugars', '5.0001');
     const nutrition = makeNipDraft(product, [recipe], [food]);
-    const result = buildClaimChecks(product, false, [sugars], nutrition)[0]!;
     const label = makeLabelDraft(product, [recipe], [food], [], undefined, false, [sugars]);
+    const result = buildClaimChecks(product, false, [sugars], nutrition, label)[0]!;
     const notes = makeConsultantNotes(product, [recipe], [food], label, {
       name: 'Test label', saved: false, unsaved: true, dependenciesChanged: false,
       savedLabelChanged: false, unsavedProductChanges: false, claims: [sugars], preview: { error: 'No layout' },

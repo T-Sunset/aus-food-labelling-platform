@@ -23,7 +23,8 @@ test('label tabs retain pending edits, update artwork and protect unsaved claims
   const claims = page.getByRole('tab', { name: 'Claims', exact: true });
   await expect(claims).toBeFocused();
   await expect(claims).toHaveAttribute('aria-selected', 'true');
-  await expect(page.getByText('Claims are not yet shown on the label preview or exported artwork.')).toHaveCount(2);
+  await expect(page.getByText('Selected claim wording is shown exactly as entered in the review copy. It is not legal clearance.'))
+    .toBeVisible();
   await page.keyboard.press('Home');
   await expect(setup).toBeFocused();
   await page.keyboard.press('ArrowRight');
@@ -46,12 +47,13 @@ test('label tabs retain pending edits, update artwork and protect unsaved claims
   await expect(page.getByLabel('Claim 1 text (exactly as it appears)')).toHaveValue('Low sugars');
   const svg = await preview.evaluate(async (img: HTMLImageElement) =>
     (window as Window & { __testLabelBlobs: Map<string, Promise<string>> }).__testLabelBlobs.get(img.src));
-  expect(svg).not.toContain('Low sugars');
+  expect(svg).toContain('Low sugars');
+  expect(svg).toContain('REVIEW REQUIRED');
   const downloading = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Download review report' }).click();
   const reportPath = await (await downloading).path();
   if (!reportPath) throw new Error('Review report was not saved locally.');
-  expect((await readFile(reportPath)).toString('latin1')).toContain('Claims are not added to the draft label');
+  expect((await readFile(reportPath)).toString('latin1')).toContain('Claim wording is shown exactly as entered');
   await page.getByLabel('Claim 1 text (exactly as it appears)').fill('Low sugar');
   expect(await page.evaluate(() => window.dispatchEvent(new Event('beforeunload', { cancelable: true })))).toBe(false);
   page.once('dialog', (dialog) => void dialog.dismiss());
@@ -463,7 +465,7 @@ test('warns when a saved label dependency changes and restores labels in backups
     await restored.getByRole('button', { name: 'Backup & restore' }).click();
     await restored.getByLabel('Workspace backup file').setInputFiles(path);
     await restored.getByRole('button', { name: 'Inspect backup' }).click();
-    await expect(restored.getByText(/1 label drafts/)).toBeVisible();
+    await expect(restored.getByText(/2 label drafts/)).toBeVisible();
     restored.once('dialog', (dialog) => void dialog.accept());
     await restored.getByRole('button', { name: 'Confirm restore to this device' }).click();
     await expect(restored.getByRole('status').filter({ hasText: 'Workspace restored from the verified backup' })).toBeVisible();

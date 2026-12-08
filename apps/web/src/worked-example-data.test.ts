@@ -3,7 +3,7 @@ import { buildAdditiveNameReport } from './additive-name-checks';
 import { buildClaimChecks } from './claim-checks';
 import { workedExampleSet as set } from './worked-example-data';
 import { workedExampleTag } from './worked-examples';
-import { makeNipDraft } from './nip-draft';
+import { makeLabelDraft } from './label-draft';
 
 function product(id: string) {
   const found = set.products.find((item) => item.id === id);
@@ -19,7 +19,8 @@ function report(id: string, illustrative: boolean) {
 
 function claims(id: string, illustrative: boolean) {
   const record = product(id);
-  return buildClaimChecks(record, illustrative, record.claims ?? [], makeNipDraft(record, set.formulations, set.ingredients));
+  const label = makeLabelDraft(record, set.formulations, set.ingredients);
+  return buildClaimChecks(record, illustrative, record.claims ?? [], label.nutrition, label);
 }
 
 const additive = (id: string, code: string, illustrative: boolean) => {

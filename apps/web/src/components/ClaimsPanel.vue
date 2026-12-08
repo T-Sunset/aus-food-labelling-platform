@@ -5,6 +5,7 @@ import type { ProductRecord } from '@aus-food/storage';
 import { buildClaimChecks, CLAIM_LIMITATIONS } from '../claim-checks';
 import { claimRules, RULE_RELEASE_LABEL } from '../rule-data';
 import type { NipDraft } from '../nip-draft';
+import type { LabelDraft } from '../label-draft';
 import ChecklistStatus from './ChecklistStatus.vue';
 import AppButton from './ui/button/AppButton.vue';
 
@@ -12,6 +13,7 @@ const props = defineProps<{
   product: ProductRecord;
   claims: readonly LabelClaim[];
   nutrition: NipDraft;
+  allergenDraft: Pick<LabelDraft, 'allergenEvidence' | 'declarationInputs'>;
 }>();
 const emit = defineEmits<{
   'update:claims': [claims: LabelClaim[]];
@@ -75,6 +77,7 @@ const checks = computed(() => buildClaimChecks(
   false,
   buildClaims().filter((claim) => claim.text.trim() !== ''),
   props.nutrition,
+  props.allergenDraft,
 ));
 
 function focusClaim(claimId: string): void {
